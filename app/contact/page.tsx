@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CursorGlow from "@/components/CursorGlow";
 import { ArrowRight, Mail, Phone, MapPin, Globe } from "lucide-react";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 const services = [
   "Web Development",
@@ -28,6 +29,7 @@ export default function ContactPage() {
     name: "", company: "", email: "", country: "", service: "", budget: "", message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const isMobile = useIsMobile();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
@@ -128,8 +130,8 @@ export default function ContactPage() {
           <div style={{
             maxWidth: "1200px", margin: "0 auto",
             display: "grid",
-            gridTemplateColumns: "1fr 400px",
-            gap: "60px",
+            gridTemplateColumns: isMobile ? "1fr" : "1fr 400px",
+            gap: isMobile ? "40px" : "60px",
             alignItems: "flex-start",
           }}>
 

@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import CTA from "@/components/CTA";
 import CursorGlow from "@/components/CursorGlow";
 import { ExternalLink } from "lucide-react";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 const allProjects = [
   {
@@ -185,6 +186,7 @@ const filters = [
 
 export default function PortfolioPage() {
   const [active, setActive] = useState("all");
+  const isMobile = useIsMobile();
   const filtered = active === "all" ? allProjects : allProjects.filter((p) => p.filter === active);
 
   return (
@@ -203,7 +205,7 @@ export default function PortfolioPage() {
             background: "radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%)",
             pointerEvents: "none",
           }} />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "40px", alignItems: "center", maxWidth: "1200px", margin: "0 auto" }}>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr auto", gap: "40px", alignItems: "center", maxWidth: "1200px", margin: "0 auto" }}>
             <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
               <div className="tag-pill" style={{ display: "inline-flex" }}>Portfolio</div>
               <h1 style={{
@@ -221,29 +223,57 @@ export default function PortfolioPage() {
               </p>
             </motion.div>
 
-            {/* Quick stats */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              style={{ display: "flex", flexDirection: "column", gap: "12px", minWidth: "180px" }}
-            >
-              {[
-                { num: "15+", label: "Projects delivered", color: "#7C3AED" },
-                { num: "10+", label: "Industries served", color: "#2563EB" },
-                { num: "50+", label: "Happy clients", color: "#7C3AED" },
-              ].map((s) => (
-                <div key={s.label} style={{
-                  background: "#0F0F1A", border: "1px solid #1E1E35",
-                  borderRadius: "14px", padding: "16px 20px",
-                  position: "relative", overflow: "hidden",
-                }}>
-                  <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: `linear-gradient(90deg, ${s.color}, transparent)` }} />
-                  <div style={{ fontSize: "26px", fontWeight: "800", letterSpacing: "-0.04em", background: `linear-gradient(135deg, ${s.color}, ${s.color}80)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{s.num}</div>
-                  <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", fontWeight: "600" }}>{s.label}</div>
-                </div>
-              ))}
-            </motion.div>
+            {/* Quick stats — hidden on mobile, shown inline on desktop */}
+            {!isMobile && (
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7, delay: 0.2 }}
+                style={{ display: "flex", flexDirection: "column", gap: "12px", minWidth: "180px" }}
+              >
+                {[
+                  { num: "15+", label: "Projects delivered", color: "#7C3AED" },
+                  { num: "10+", label: "Industries served", color: "#2563EB" },
+                  { num: "50+", label: "Happy clients", color: "#7C3AED" },
+                ].map((s) => (
+                  <div key={s.label} style={{
+                    background: "#0F0F1A", border: "1px solid #1E1E35",
+                    borderRadius: "14px", padding: "16px 20px",
+                    position: "relative", overflow: "hidden",
+                  }}>
+                    <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: `linear-gradient(90deg, ${s.color}, transparent)` }} />
+                    <div style={{ fontSize: "26px", fontWeight: "800", letterSpacing: "-0.04em", background: `linear-gradient(135deg, ${s.color}, ${s.color}80)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{s.num}</div>
+                    <div style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", fontWeight: "600" }}>{s.label}</div>
+                  </div>
+                ))}
+              </motion.div>
+            )}
+
+            {/* Mobile stats row */}
+            {isMobile && (
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}
+              >
+                {[
+                  { num: "15+", label: "Projects", color: "#7C3AED" },
+                  { num: "10+", label: "Industries", color: "#2563EB" },
+                  { num: "50+", label: "Clients", color: "#7C3AED" },
+                ].map((s) => (
+                  <div key={s.label} style={{
+                    background: "#0F0F1A", border: "1px solid #1E1E35",
+                    borderRadius: "12px", padding: "12px 16px",
+                    position: "relative", overflow: "hidden", flex: "1 1 80px",
+                  }}>
+                    <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "2px", background: `linear-gradient(90deg, ${s.color}, transparent)` }} />
+                    <div style={{ fontSize: "22px", fontWeight: "800", letterSpacing: "-0.04em", background: `linear-gradient(135deg, ${s.color}, ${s.color}80)`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{s.num}</div>
+                    <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.4)", fontWeight: "600" }}>{s.label}</div>
+                  </div>
+                ))}
+              </motion.div>
+            )}
           </div>
         </section>
 

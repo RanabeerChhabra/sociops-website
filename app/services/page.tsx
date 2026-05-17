@@ -11,6 +11,7 @@ import {
   TrendingUp, Globe, Share2, Search, Pen, Zap, Layers,
   CheckCircle, ArrowRight, Target, BarChart2, Rocket, RefreshCw,
 } from "lucide-react";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 const services = [
   {
@@ -175,6 +176,7 @@ const steps = [
 function ServiceCard({ s, i }: { s: typeof services[0]; i: number }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
+  const isMobile = useIsMobile();
   const Icon = s.icon;
 
   return (
@@ -189,7 +191,7 @@ function ServiceCard({ s, i }: { s: typeof services[0]; i: number }) {
         borderRadius: "24px",
         overflow: "hidden",
         display: "grid",
-        gridTemplateColumns: i % 2 === 0 ? "1fr 340px" : "340px 1fr",
+        gridTemplateColumns: isMobile ? "1fr" : (i % 2 === 0 ? "1fr 340px" : "340px 1fr"),
         position: "relative",
       }}
     >
@@ -200,8 +202,20 @@ function ServiceCard({ s, i }: { s: typeof services[0]; i: number }) {
         zIndex: 2,
       }} />
 
+      {/* Mobile video panel (top) */}
+      {isMobile && (
+        <div style={{ position: "relative", height: "200px", overflow: "hidden", order: 0 }}>
+          <video
+            src={s.video}
+            autoPlay muted loop playsInline
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+          <div style={{ position: "absolute", inset: 0, background: `linear-gradient(to bottom, transparent 40%, #0F0F1A 100%)` }} />
+        </div>
+      )}
+
       {/* Content block */}
-      <div style={{ padding: "48px", display: "flex", flexDirection: "column", gap: "24px", order: i % 2 === 0 ? 0 : 1 }}>
+      <div style={{ padding: isMobile ? "24px 20px 28px" : "48px", display: "flex", flexDirection: "column", gap: "24px", order: isMobile ? 1 : (i % 2 === 0 ? 0 : 1) }}>
         {/* Icon + subtitle */}
         <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
           <div style={{
@@ -246,23 +260,24 @@ function ServiceCard({ s, i }: { s: typeof services[0]; i: number }) {
         </div>
       </div>
 
-      {/* Video panel */}
-      <div style={{ position: "relative", overflow: "hidden", minHeight: "340px", order: i % 2 === 0 ? 1 : 0 }}>
-        <video
-          src={s.video}
-          autoPlay muted loop playsInline
-          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-        />
-        <div style={{
-          position: "absolute", inset: 0,
-          background: i % 2 === 0
-            ? `linear-gradient(to right, ${s.color}20 0%, transparent 60%)`
-            : `linear-gradient(to left, ${s.color}20 0%, transparent 60%)`,
-        }} />
-        {/* dark top/bottom fades */}
-        <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "80px", background: "linear-gradient(to bottom, #0F0F1A 0%, transparent 100%)" }} />
-        <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "80px", background: "linear-gradient(to top, #0F0F1A 0%, transparent 100%)" }} />
-      </div>
+      {/* Desktop video panel */}
+      {!isMobile && (
+        <div style={{ position: "relative", overflow: "hidden", minHeight: "340px", order: i % 2 === 0 ? 1 : 0 }}>
+          <video
+            src={s.video}
+            autoPlay muted loop playsInline
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+          <div style={{
+            position: "absolute", inset: 0,
+            background: i % 2 === 0
+              ? `linear-gradient(to right, ${s.color}20 0%, transparent 60%)`
+              : `linear-gradient(to left, ${s.color}20 0%, transparent 60%)`,
+          }} />
+          <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "80px", background: "linear-gradient(to bottom, #0F0F1A 0%, transparent 100%)" }} />
+          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: "80px", background: "linear-gradient(to top, #0F0F1A 0%, transparent 100%)" }} />
+        </div>
+      )}
     </motion.div>
   );
 }

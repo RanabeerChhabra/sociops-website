@@ -9,6 +9,7 @@ import CTA from "@/components/CTA";
 import CursorGlow from "@/components/CursorGlow";
 import Link from "next/link";
 import { Target, Lightbulb, Users, TrendingUp, ArrowRight, Globe, Zap, Heart } from "lucide-react";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 const values = [
   { icon: Target, title: "Results First", desc: "Every decision tied to one question: does this drive measurable growth for the client?", color: "#7C3AED" },
@@ -74,7 +75,7 @@ function AnimatedStats() {
   const inView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <div ref={ref} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+    <div ref={ref} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: "16px" }}>
       {stats.map((s, i) => (
         <motion.div
           key={s.label}
@@ -116,6 +117,7 @@ function AnimatedStats() {
 export default function About() {
   const heroRef = useRef(null);
   const heroInView = useInView(heroRef, { once: true });
+  const isMobile = useIsMobile();
 
   return (
     <>
@@ -131,7 +133,7 @@ export default function About() {
             background: "radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%)",
             pointerEvents: "none",
           }} />
-          <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "80px", alignItems: "center" }}>
+          <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? "40px" : "80px", alignItems: "center" }}>
             {/* Left — text */}
             <motion.div ref={heroRef} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }}>
               <div className="tag-pill" style={{ display: "inline-flex" }}>About Us</div>
@@ -157,8 +159,8 @@ export default function About() {
               </div>
             </motion.div>
 
-            {/* Right — video grid */}
-            <motion.div
+            {/* Right — video grid (hidden on mobile to avoid overflow) */}
+            {!isMobile && <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
@@ -186,13 +188,13 @@ export default function About() {
                   <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(8,8,14,0.5) 0%, transparent 60%)" }} />
                 </div>
               ))}
-            </motion.div>
+            </motion.div>}
           </div>
         </section>
 
         {/* ── Story + Animated Stats ── */}
         <section style={{ padding: "0 max(24px, calc((100% - 1200px) / 2)) 100px" }}>
-          <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "80px", alignItems: "center" }}>
+          <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: isMobile ? "40px" : "80px", alignItems: "center" }}>
             {/* Stats grid */}
             <AnimatedStats />
 
@@ -231,7 +233,7 @@ export default function About() {
               maxWidth: "1200px", margin: "0 auto",
               background: "#0F0F1A", border: "1px solid #1E1E35", borderRadius: "24px",
               overflow: "hidden",
-              display: "grid", gridTemplateColumns: "260px 1fr",
+              display: "grid", gridTemplateColumns: isMobile ? "1fr" : "260px 1fr",
               position: "relative",
             }}
           >
@@ -239,19 +241,19 @@ export default function About() {
             <div style={{ position: "absolute", top: 0, right: 0, width: "400px", height: "300px", background: "radial-gradient(circle at top right, rgba(124,58,237,0.07), transparent 70%)", pointerEvents: "none" }} />
 
             {/* Photo */}
-            <div style={{ position: "relative", overflow: "hidden", minHeight: "320px" }}>
+            <div style={{ position: "relative", overflow: "hidden", minHeight: isMobile ? "240px" : "320px" }}>
               <Image
                 src="/images/ranabeer.jpg"
                 alt="Ranabeer Chhabra"
                 fill
                 style={{ objectFit: "cover", objectPosition: "top center" }}
               />
-              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to right, transparent 50%, #0F0F1A 100%)" }} />
+              <div style={{ position: "absolute", inset: 0, background: isMobile ? "linear-gradient(to bottom, transparent 55%, #0F0F1A 100%)" : "linear-gradient(to right, transparent 50%, #0F0F1A 100%)" }} />
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, #0F0F1A 0%, transparent 40%)" }} />
             </div>
 
             {/* Content */}
-            <div style={{ padding: "44px 48px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ padding: isMobile ? "24px 20px 32px" : "44px 48px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
               <div style={{ fontSize: "11px", color: "#A855F7", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase" as const, marginBottom: "10px" }}>
                 Founder & CEO
               </div>
@@ -304,68 +306,67 @@ export default function About() {
             </motion.div>
 
             <div style={{ position: "relative" }}>
-              {/* Centre line */}
-              <div style={{
+              {/* Centre line — desktop only */}
+              {!isMobile && <div style={{
                 position: "absolute", left: "50%", top: 0, bottom: 0,
                 width: "1px", background: "linear-gradient(to bottom, transparent, #1E1E35 10%, #1E1E35 90%, transparent)",
                 transform: "translateX(-50%)",
-              }} />
+              }} />}
+
+              {/* Left line — mobile only */}
+              {isMobile && <div style={{
+                position: "absolute", left: "20px", top: 0, bottom: 0,
+                width: "1px", background: "linear-gradient(to bottom, transparent, #1E1E35 5%, #1E1E35 95%, transparent)",
+              }} />}
 
               <div style={{ display: "flex", flexDirection: "column", gap: "32px" }}>
                 {milestones.map((m, i) => (
-                  <motion.div
-                    key={m.title}
-                    initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, margin: "-40px" }}
-                    transition={{ duration: 0.6 }}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 40px 1fr",
-                      gap: "24px",
-                      alignItems: "center",
-                    }}
-                  >
-                    {/* Left side */}
-                    <div style={{ textAlign: "right", ...(i % 2 !== 0 ? { visibility: "hidden" } : {}) }}>
-                      <div style={{
-                        background: "#0F0F1A", border: "1px solid #1E1E35",
-                        borderRadius: "16px", padding: "20px 24px",
-                        display: "inline-block", textAlign: "left",
-                      }}>
-                        <div style={{ fontSize: "11px", color: "#A855F7", fontWeight: "700", letterSpacing: "0.08em", marginBottom: "6px" }}>
-                          {m.year}
-                        </div>
-                        <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "6px" }}>{m.title}</h3>
+                  isMobile ? (
+                    /* Mobile: simple left-aligned list with dot */
+                    <motion.div
+                      key={m.title}
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{ duration: 0.5, delay: i * 0.05 }}
+                      style={{ display: "flex", gap: "16px", alignItems: "flex-start", paddingLeft: "4px" }}
+                    >
+                      <div style={{ flexShrink: 0, marginTop: "20px", width: "12px", height: "12px", borderRadius: "50%", background: i % 2 === 0 ? "#7C3AED" : "#2563EB", boxShadow: `0 0 10px ${i % 2 === 0 ? "#7C3AED" : "#2563EB"}80`, zIndex: 1 }} />
+                      <div style={{ background: "#0F0F1A", border: "1px solid #1E1E35", borderRadius: "16px", padding: "18px 20px", flex: 1 }}>
+                        <div style={{ fontSize: "11px", color: i % 2 === 0 ? "#A855F7" : "#3B82F6", fontWeight: "700", letterSpacing: "0.08em", marginBottom: "6px" }}>{m.year}</div>
+                        <h3 style={{ fontSize: "15px", fontWeight: "700", marginBottom: "6px" }}>{m.title}</h3>
                         <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.45)", lineHeight: "1.6" }}>{m.desc}</p>
                       </div>
-                    </div>
-
-                    {/* Centre dot */}
-                    <div style={{ display: "flex", justifyContent: "center" }}>
-                      <div style={{
-                        width: "12px", height: "12px", borderRadius: "50%",
-                        background: i % 2 === 0 ? "#7C3AED" : "#2563EB",
-                        boxShadow: `0 0 12px ${i % 2 === 0 ? "#7C3AED" : "#2563EB"}80`,
-                        flexShrink: 0,
-                      }} />
-                    </div>
-
-                    {/* Right side */}
-                    <div style={{ ...(i % 2 === 0 ? { visibility: "hidden" } : {}) }}>
-                      <div style={{
-                        background: "#0F0F1A", border: "1px solid #1E1E35",
-                        borderRadius: "16px", padding: "20px 24px",
-                        display: "inline-block",
-                      }}>
-                        <div style={{ fontSize: "11px", color: "#3B82F6", fontWeight: "700", letterSpacing: "0.08em", marginBottom: "6px" }}>
-                          {m.year}
+                    </motion.div>
+                  ) : (
+                    /* Desktop: alternating left/right */
+                    <motion.div
+                      key={m.title}
+                      initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{ duration: 0.6 }}
+                      style={{ display: "grid", gridTemplateColumns: "1fr 40px 1fr", gap: "24px", alignItems: "center" }}
+                    >
+                      <div style={{ textAlign: "right", ...(i % 2 !== 0 ? { visibility: "hidden" } : {}) }}>
+                        <div style={{ background: "#0F0F1A", border: "1px solid #1E1E35", borderRadius: "16px", padding: "20px 24px", display: "inline-block", textAlign: "left" }}>
+                          <div style={{ fontSize: "11px", color: "#A855F7", fontWeight: "700", letterSpacing: "0.08em", marginBottom: "6px" }}>{m.year}</div>
+                          <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "6px" }}>{m.title}</h3>
+                          <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.45)", lineHeight: "1.6" }}>{m.desc}</p>
                         </div>
-                        <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "6px" }}>{m.title}</h3>
-                        <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.45)", lineHeight: "1.6" }}>{m.desc}</p>
                       </div>
-                    </div>
-                  </motion.div>
+                      <div style={{ display: "flex", justifyContent: "center" }}>
+                        <div style={{ width: "12px", height: "12px", borderRadius: "50%", background: i % 2 === 0 ? "#7C3AED" : "#2563EB", boxShadow: `0 0 12px ${i % 2 === 0 ? "#7C3AED" : "#2563EB"}80`, flexShrink: 0 }} />
+                      </div>
+                      <div style={{ ...(i % 2 === 0 ? { visibility: "hidden" } : {}) }}>
+                        <div style={{ background: "#0F0F1A", border: "1px solid #1E1E35", borderRadius: "16px", padding: "20px 24px", display: "inline-block" }}>
+                          <div style={{ fontSize: "11px", color: "#3B82F6", fontWeight: "700", letterSpacing: "0.08em", marginBottom: "6px" }}>{m.year}</div>
+                          <h3 style={{ fontSize: "16px", fontWeight: "700", marginBottom: "6px" }}>{m.title}</h3>
+                          <p style={{ fontSize: "13px", color: "rgba(255,255,255,0.45)", lineHeight: "1.6" }}>{m.desc}</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )
                 ))}
               </div>
             </div>
