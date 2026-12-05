@@ -1,8 +1,7 @@
 "use client";
 
-import { useId } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { arc, arrowGeometry, BADGE, BULL, crescent, DISC, FACE, INK, specular, TARGET, TARGET_RINGS, VIOLET, WHITE } from "@/lib/emblem";
+import { arc, arrowGeometry, BULL, DISC, FACE, INK, TARGET, TARGET_RINGS, VIOLET, WHITE } from "@/lib/emblem";
 
 function useMix(m: MotionValue<number>, a: number, b: number) {
   return useTransform(m, (v) => a + (b - a) * v);
@@ -11,8 +10,9 @@ function useMix(m: MotionValue<number>, a: number, b: number) {
 /**
  * The animated Sociops emblem. One vector that is a plain dartboard at
  * morph = 0 and the Sociops logo at morph = 1, so the board turns into the
- * logo without a cut. The badge is flat purple metal: crisp light and shade
- * facets that turn to face the light (`angle`, degrees the light comes FROM).
+ * logo without a cut. The arrow is flat purple metal: a crisp highlight runs
+ * along the side of the shaft that faces the light (`angle`, degrees the
+ * light comes FROM), and a glint slides along it now and then.
  */
 export default function Emblem({
   morph, angle, glint, shine, quiver, arrow, className = "",
@@ -25,8 +25,6 @@ export default function Emblem({
   arrow: MotionValue<number>;
   className?: string;
 }) {
-  const clip = `badge-${useId().replace(/:/g, "")}`;
-
   const disc = useMix(morph, DISC.dart, DISC.logo);
   const face = useMix(morph, FACE.dart, FACE.logo);
   const tx = useMix(morph, 0, TARGET.x);
@@ -38,7 +36,7 @@ export default function Emblem({
   const bull = useMix(morph, BULL.dart, BULL.logo);
   const bullFill = useTransform(morph, [0.2, 0.8], [VIOLET, INK]);
 
-  // arrow
+  // arrow: black shaft + purple feathers in the board, all purple metal in the logo
   const geo = useTransform([morph, quiver], ([m, q]: number[]) => arrowGeometry(m, q));
   const shaft = useTransform(geo, (g) => g.shaft);
   const shaftW = useTransform(geo, (g) => g.shaftWidth);
@@ -46,36 +44,32 @@ export default function Emblem({
   const haloW = useTransform(geo, (g) => g.haloWidth);
   const fletch = useTransform(geo, (g) => g.fletch);
   const head = useTransform(geo, (g) => g.head);
-  const fletchFill = useTransform(morph, [0.3, 0.9], [VIOLET, INK]);
+  const shaftColor = useTransform(morph, [0.3, 0.9], [INK, VIOLET]);
   const headOp = useTransform(morph, [0.5, 0.9], [0, 1]);
+  const metal = useTransform(morph, [0.6, 1], [0, 1]);
 
-  // the badge grows in as the board becomes the logo
-  const badge = useTransform(morph, [0.45, 1], [0, 1]);
-  const badgeR = useTransform(badge, (b) => BADGE.r * b);
-  const badgeGap = useTransform(badge, (b) => (BADGE.r + BADGE.gap) * b);
-
-  // light on the metal
-  const shade = useTransform(angle, (a) => crescent(BADGE.r, 8, a, -1));
-  const lit = useTransform(angle, (a) => crescent(BADGE.r, 8, a, 1));
-  const spec = useTransform(angle, (a) => specular(BADGE.r, a));
-  const rimBadge = useTransform(angle, (a) => arc(BADGE.r - 1.5, a, 70));
+  // highlight on the lit side of the shaft
+  const hl = useTransform([morph, quiver, angle], ([m, q, a]: number[]) => {
+    const g = arrowGeometry(m, q);
+    const r = (a * Math.PI) / 180;
+    const side = g.nx * Math.cos(r) + g.ny * Math.sin(r) >= 0 ? 1 : -1;
+    return g.line(18, g.len - 4, side * g.shaftWidth * 0.24);
+  });
+  const hlW = useTransform(geo, (g) => g.shaftWidth * 0.26);
+  const hlOp = useTransform([metal, shine], ([m, s]: number[]) => m * (0.25 + s * 0.45));
+  // glint sliding along the shaft
+  const gl = useTransform([morph, quiver, glint], ([m, q, v]: number[]) => {
+    const g = arrowGeometry(m, q);
+    const t = (v + 1.4) / 2.8;
+    const at = 14 + t * (g.len - 14);
+    return g.line(Math.max(at - 7, 14), Math.min(at + 7, g.len), 0);
+  });
+  const glOp = useTransform([metal, glint], ([m, v]: number[]) => (Math.abs(v) < 1.15 ? m * 0.75 : 0));
   const rimDisc = useTransform(angle, (a) => arc(DISC.logo - 4, a, 54));
-  const litOp = useTransform([badge, shine], ([m, s]: number[]) => m * (0.12 + s * 0.18));
-  const specOp = useTransform([badge, shine], ([m, s]: number[]) => m * (0.45 + s * 0.5));
-  const rimBadgeOp = useTransform([badge, shine], ([m, s]: number[]) => m * (0.2 + s * 0.6));
-  const rimDiscOp = useTransform([badge, shine], ([m, s]: number[]) => m * s * 0.45);
-  const shadeOp = useTransform(badge, (m) => m * 0.32);
-  const glintX = useTransform(glint, (g) => g * BADGE.r * 1.7 - 4);
-  const glintOp = useTransform(badge, (m) => m * 0.4);
+  const rimDiscOp = useTransform([metal, shine], ([m, s]: number[]) => m * s * 0.45);
 
   return (
     <svg viewBox="-100 -100 200 200" className={`overflow-visible ${className}`} role="img" aria-label="Sociops Media">
-      <defs>
-        <clipPath id={clip}>
-          <circle r={BADGE.r} />
-        </clipPath>
-      </defs>
-
       {/* body */}
       <motion.circle r={disc} fill={INK} />
       <motion.path d={rimDisc} stroke={WHITE} strokeWidth="2.4" strokeLinecap="round" fill="none" style={{ opacity: rimDiscOp }} />
@@ -89,26 +83,12 @@ export default function Emblem({
       {/* arrow */}
       <motion.g style={{ opacity: arrow }}>
         <motion.path d={halo} stroke={WHITE} strokeWidth={haloW} fill="none" />
-        <motion.path d={shaft} stroke={INK} strokeWidth={shaftW} strokeLinecap="round" fill="none" />
-        <motion.path d={head} fill={INK} style={{ opacity: headOp }} />
-        <motion.path d={fletch} style={{ fill: fletchFill }} />
+        <motion.path d={shaft} strokeWidth={shaftW} strokeLinecap="round" fill="none" style={{ stroke: shaftColor }} />
+        <motion.path d={head} fill={VIOLET} style={{ opacity: headOp }} />
+        <motion.path d={fletch} fill={VIOLET} />
+        <motion.path d={hl} stroke={WHITE} strokeWidth={hlW} strokeLinecap="round" fill="none" style={{ opacity: hlOp }} />
+        <motion.path d={gl} stroke={WHITE} strokeWidth={shaftW} strokeLinecap="round" fill="none" style={{ opacity: glOp }} />
       </motion.g>
-
-      {/* badge: a white gap that cuts the rings, then the metal purple dot */}
-      <g transform={`translate(${BADGE.x} ${BADGE.y})`}>
-        <motion.circle r={badgeGap} fill={WHITE} />
-        <motion.circle r={badgeR} fill={VIOLET} />
-        <motion.g clipPath={`url(#${clip})`} style={{ scale: badge }}>
-          <motion.path d={shade} fill={INK} style={{ opacity: shadeOp }} />
-          <motion.path d={lit} fill={WHITE} style={{ opacity: litOp }} />
-          <motion.rect x={glintX} y={-BADGE.r * 1.6} width="7" height={BADGE.r * 3.2} fill={WHITE}
-            style={{ rotate: 30, opacity: glintOp }} />
-        </motion.g>
-        <motion.g style={{ scale: badge }}>
-          <motion.path d={spec} fill={WHITE} style={{ opacity: specOp }} />
-          <motion.path d={rimBadge} stroke={WHITE} strokeWidth="1.8" strokeLinecap="round" fill="none" style={{ opacity: rimBadgeOp }} />
-        </motion.g>
-      </g>
     </svg>
   );
 }
