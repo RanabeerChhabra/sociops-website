@@ -17,7 +17,7 @@ export default function PortfolioPage() {
     <>
       <PageHeader
         eyebrow="Our work"
-        title={<>Work that <span className="text-gradient-light">speaks for itself.</span></>}
+        title={<>Work that <span className="text-violet-light">speaks for itself.</span></>}
         intro={`${projects.length} projects across 10+ industries. Filter by what you need, and click any card with an arrow to see it live.`}
       />
 
@@ -27,13 +27,13 @@ export default function PortfolioPage() {
         </Container>
       </section>
 
-      <Reels title={<>Reels we&apos;ve <span className="text-gradient-light">produced.</span></>} />
+      <Reels title={<>Reels we&apos;ve <span className="text-violet-light">produced.</span></>} />
 
       <section className="bg-white py-20 sm:py-32">
         <Container>
           <SectionHeading
             eyebrow="Social design"
-            title={<>Posts that <span className="text-gradient">build brands.</span></>}
+            title={<>Posts that <span className="text-violet">build brands.</span></>}
             intro="Carousels and static posts designed to educate, build trust and drive enquiries."
           />
           <div className="no-scrollbar -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5">

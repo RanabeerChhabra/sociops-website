@@ -17,12 +17,12 @@ export default function ServicesPage() {
     <>
       <PageHeader
         eyebrow="Services"
-        title={<>Everything your marketing needs, <span className="text-gradient-light">under one roof.</span></>}
+        title={<>Everything your marketing needs, <span className="text-violet-light">under one roof.</span></>}
         intro="Seven services, one goal: grow your business. Pick a single service or let us run your full funnel, from getting discovered to closing the sale."
       >
         <div className="mt-10 flex flex-wrap gap-2">
           {funnel.map((f) => (
-            <a key={f.step} href={`#stage-${f.step}`} className="rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-white/85 ring-1 ring-white/15 transition hover:bg-white/15">
+            <a key={f.step} href={`#stage-${f.step}`} className="rounded-full bg-white px-4 py-2 text-sm font-medium text-ink/75 shadow-card ring-1 ring-ink/8 transition hover:text-ink">
               {f.step} · {f.name}
             </a>
           ))}
@@ -33,7 +33,7 @@ export default function ServicesPage() {
         <section key={stage.step} id={`stage-${stage.step}`} className={`scroll-mt-20 py-20 sm:py-28 ${si % 2 ? "bg-mist" : "bg-white"}`}>
           <Container>
             <div className="flex items-center gap-4">
-              <span className="grid size-12 place-items-center rounded-2xl brand-gradient font-display font-extrabold text-white">{stage.step}</span>
+              <span className="grid size-12 place-items-center rounded-2xl bg-ink font-display font-extrabold text-white shadow-[0_12px_24px_-10px_rgba(11,11,15,0.7)]">{stage.step}</span>
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{stage.name}</h2>
                 <p className="text-ink/55">{stage.outcome}</p>
@@ -45,9 +45,9 @@ export default function ServicesPage() {
                 const s = services[key];
                 return (
                   <Reveal key={key}>
-                    <article className="grid gap-8 rounded-3xl bg-white p-7 ring-1 ring-ink/8 sm:p-10 lg:grid-cols-[1.3fr_1fr_0.8fr] lg:items-center">
+                    <article className="grid gap-8 rounded-3xl bg-white p-7 shadow-card ring-1 ring-ink/6 sm:p-10 lg:grid-cols-[1.3fr_1fr_0.8fr] lg:items-center">
                       <div>
-                        <span className="grid size-12 place-items-center rounded-2xl bg-violet/8 text-violet">
+                        <span className="grid size-12 place-items-center rounded-2xl bg-violet/10 text-violet">
                           <ServiceIcon name={s.icon} className="size-6" />
                         </span>
                         <h3 className="mt-5 text-2xl font-bold tracking-tight">{s.title}</h3>
@@ -56,12 +56,12 @@ export default function ServicesPage() {
                       <ul className="space-y-3">
                         {s.features.map((f) => (
                           <li key={f} className="flex gap-3 text-[15px] text-ink/75">
-                            <Check className="mt-0.5 size-5 shrink-0 text-rose" /> {f}
+                            <Check className="mt-0.5 size-5 shrink-0 text-violet" /> {f}
                           </li>
                         ))}
                       </ul>
                       <div className="rounded-2xl bg-mist p-6 text-center">
-                        <div className="font-display text-5xl font-extrabold tracking-tight text-gradient">{s.stat}</div>
+                        <div className="font-display text-5xl font-extrabold tracking-tight text-violet">{s.stat}</div>
                         <div className="mt-2 text-sm text-ink/55">{s.statLabel}</div>
                       </div>
                     </article>

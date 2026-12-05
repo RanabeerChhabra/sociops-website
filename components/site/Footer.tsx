@@ -9,7 +9,7 @@ export default function Footer() {
       <Container>
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Logo />
+            <Logo dark={false} />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
               A full-funnel digital marketing agency helping ambitious brands get discovered, generate leads and grow.
             </p>

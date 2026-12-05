@@ -19,30 +19,30 @@ const channels = [
 export default function ContactPage() {
   return (
     <>
-      <section className="ink-glow pb-40 pt-36 text-white sm:pt-44">
+      <section className="bg-white pb-14 pt-32 text-ink sm:pt-40">
         <Container className="max-w-3xl text-center">
-          <Eyebrow dark>Contact</Eyebrow>
+          <Eyebrow>Contact</Eyebrow>
           <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-            Let&apos;s grow your <span className="text-gradient-light">brand.</span>
+            Let&apos;s grow your <span className="text-violet">brand.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/70">
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/60">
             Tell us where you are and where you want to be. We&apos;ll come back with a clear plan, not a sales pitch.
           </p>
         </Container>
       </section>
 
-      <section className="flex flex-col bg-mist pb-24">
-        <Container className="-mt-28 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+      <section className="bg-white pb-24">
+        <Container className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <ContactForm />
 
           <aside className="space-y-6">
-            <div className="rounded-3xl bg-white p-7 ring-1 ring-ink/8">
+            <div className="rounded-3xl bg-white p-7 shadow-card ring-1 ring-ink/6">
               <h2 className="text-lg font-bold">Prefer to talk directly?</h2>
               <ul className="mt-5 space-y-4">
                 {channels.map((c) => {
                   const inner = (
                     <>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet/8 text-violet">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet">
                         <c.icon className="size-5" />
                       </span>
                       <span>
@@ -66,15 +66,15 @@ export default function ContactPage() {
               </ul>
             </div>
 
-            <div className="rounded-3xl brand-gradient p-7 text-white">
+            <div className="rounded-3xl bg-ink p-7 text-white shadow-lift">
               <h2 className="text-lg font-bold">What happens next</h2>
               <ol className="mt-5 space-y-4">
                 {processSteps.slice(0, 3).map((p) => (
                   <li key={p.step} className="flex gap-4">
-                    <span className="font-display text-sm font-extrabold text-white/70">{p.step}</span>
+                    <span className="font-display text-sm font-extrabold text-violet-light">{p.step}</span>
                     <span>
                       <span className="block font-semibold">{p.title}</span>
-                      <span className="block text-sm text-white/80">{p.desc}</span>
+                      <span className="block text-sm text-white/65">{p.desc}</span>
                     </span>
                   </li>
                 ))}

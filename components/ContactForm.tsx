@@ -58,7 +58,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-3xl bg-white p-6 shadow-[0_30px_80px_-30px_rgb(16_13_38/0.25)] ring-1 ring-ink/8 sm:p-10">
+    <form onSubmit={submit} className="rounded-3xl bg-white p-6 shadow-lift ring-1 ring-ink/6 sm:p-10">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className={label}>Your name *</label>
@@ -93,7 +93,7 @@ export default function ContactForm() {
             placeholder="What are you trying to achieve? Who are your customers? Any deadlines?" />
         </div>
       </div>
-      <button type="submit" className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full brand-gradient px-7 py-4 font-semibold text-white shadow-lg shadow-violet/25 transition hover:-translate-y-0.5 sm:w-auto">
+      <button type="submit" className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full metal-violet px-7 py-4 font-semibold text-white shadow-[0_14px_30px_-12px_rgba(106,47,216,0.75)] transition hover:-translate-y-0.5 sm:w-auto">
         Send my enquiry <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </button>
       <p className="mt-4 text-sm text-ink/45">We reply within 24 hours. No commitment required.</p>
