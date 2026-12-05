@@ -16,10 +16,10 @@ export default function PortfolioPage() {
       <PageHeader
         eyebrow="Our work"
         title={<>Work that <span className="text-metal">speaks for itself.</span></>}
-        intro={`${projects.length} projects across 10+ industries. Filter by what you need, and click any card with an arrow to see it live.`}
+        intro={`${projects.length} projects across 10+ industries.`}
       />
 
-      <section className="bg-mist py-20 sm:py-24">
+      <section className="bg-mist py-10 sm:py-24">
         <Container>
           <WorkGrid />
         </Container>

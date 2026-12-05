@@ -97,12 +97,12 @@ export function PageHeader({ eyebrow, title, intro, children }: {
   children?: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden bg-white pb-16 pt-32 text-ink sm:pb-20 sm:pt-40">
+    <section className="relative overflow-hidden bg-white pb-10 pt-28 text-ink sm:pb-20 sm:pt-40">
       <Container>
         <div className="max-w-3xl">
           <Eyebrow>{eyebrow}</Eyebrow>
           <h1 className="mt-6 text-[2.75rem] leading-[0.95] sm:text-6xl lg:text-[5rem]">{title}</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/60">{intro}</p>
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink/60 sm:mt-6 sm:text-lg">{intro}</p>
           {children}
         </div>
       </Container>

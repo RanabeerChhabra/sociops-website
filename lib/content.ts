@@ -19,8 +19,8 @@ export const nav = [
 export const stats = [
   { value: "50+", label: "Brands grown" },
   { value: "10+", label: "Industries served" },
-  { value: "2×", label: "Avg. organic traffic lift" },
-  { value: "4", label: "Countries: India, UAE, UK, US" },
+  { value: "2×", label: "Average traffic lift" },
+  { value: "4", label: "Countries served" },
 ];
 
 export const clients = [
@@ -325,31 +325,6 @@ export const reels = [
   { src: "bts", label: "Behind the scenes" },
 ];
 
-/* ── Process (contact page: what happens next) ───────────────────────────── */
-
-export const processSteps = [
-  {
-    step: "01",
-    title: "Discover",
-    desc: "We dig into your business, audience and competitors, then agree on the numbers that matter.",
-  },
-  {
-    step: "02",
-    title: "Plan",
-    desc: "A clear growth plan: channels, content calendar, budget split and targets for the first 90 days.",
-  },
-  {
-    step: "03",
-    title: "Create & launch",
-    desc: "Our team produces every asset (ads, reels, pages, copy) and takes campaigns live.",
-  },
-  {
-    step: "04",
-    title: "Measure & scale",
-    desc: "Monthly reports, weekly optimisation. We cut what doesn't work and double down on what does.",
-  },
-];
-
 /* ── Team ────────────────────────────────────────────────────────────────── */
 
 export const founder = {
@@ -366,12 +341,7 @@ export const founder = {
   ],
 };
 
-export const disciplines = [
-  { title: "Strategy", desc: "Research, positioning and growth planning." },
-  { title: "Performance", desc: "Meta and Google ads, funnels and tracking." },
-  { title: "Content & production", desc: "Shoots, reels, design and copy." },
-  { title: "Web & tech", desc: "Websites, landing pages and automation." },
-];
+export const disciplines = ["Strategy", "Performance ads", "Content & production", "Web & tech"];
 
 /* ── Testimonials ────────────────────────────────────────────────────────── */
 

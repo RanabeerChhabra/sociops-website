@@ -4,14 +4,13 @@ import AutoVideo from "@/components/AutoVideo";
 
 export default function Reels({ title }: { title?: React.ReactNode }) {
   return (
-    <section className="overflow-hidden bg-ink py-20 text-white sm:py-32">
+    <section className="overflow-hidden bg-ink py-12 text-white sm:py-32">
       <Container>
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-5 sm:gap-8 lg:flex-row lg:items-end">
           <SectionHeading
             dark
             eyebrow="Content we create"
             title={title ?? <>Content that <span className="text-metal-light">stops the scroll.</span></>}
-            intro="Shot, edited and published by our in-house production team. A few recent reels from client accounts."
           />
           <Button href={contact.instagram} external variant="ghost-dark" className="self-start lg:self-auto">
             <InstagramIcon /> Follow {contact.instagramHandle}
@@ -19,9 +18,9 @@ export default function Reels({ title }: { title?: React.ReactNode }) {
         </div>
       </Container>
 
-      <div className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto bleed-x pb-2 sm:gap-5">
+      <div className="no-scrollbar mt-8 flex sm:mt-14 snap-x snap-mandatory gap-4 overflow-x-auto bleed-x pb-2 sm:gap-5">
         {reels.map((r) => (
-          <figure key={r.src} className="relative w-[58vw] max-w-[260px] shrink-0 snap-start sm:w-[240px]">
+          <figure key={r.src} className="relative w-[44vw] max-w-[260px] shrink-0 snap-start sm:w-[240px]">
             <div className="aspect-[9/16] overflow-hidden rounded-lg bg-white/5 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)]">
               <AutoVideo name={r.src} label={r.label} />
             </div>

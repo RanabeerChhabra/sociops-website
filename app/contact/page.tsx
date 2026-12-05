@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { contact, processSteps } from "@/lib/content";
+import { contact } from "@/lib/content";
 import { Container, Eyebrow, InstagramIcon } from "@/components/ui";
 import ContactForm from "@/components/ContactForm";
 
@@ -19,26 +19,26 @@ const channels = [
 export default function ContactPage() {
   return (
     <>
-      <section className="bg-white pb-14 pt-32 text-ink sm:pt-40">
+      <section className="bg-white pb-8 pt-28 text-ink sm:pb-14 sm:pt-40">
         <Container className="max-w-3xl text-center">
           <Eyebrow>Contact</Eyebrow>
           <h1 className="mt-6 text-[2.75rem] leading-[0.95] sm:text-6xl">
             Let&apos;s grow your <span className="text-metal">brand.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/60">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink/60 sm:mt-6 sm:text-lg">
             Tell us where you are and where you want to be. We&apos;ll come back with a clear plan, not a sales pitch.
           </p>
         </Container>
       </section>
 
-      <section className="bg-white pb-24">
+      <section className="bg-white pb-14 sm:pb-24">
         <Container className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <ContactForm />
 
-          <aside className="space-y-6">
-            <div className="rounded-lg bg-white p-7 shadow-card">
+          <aside>
+            <div className="rounded-lg bg-white p-6 shadow-card sm:p-7">
               <h2 className="font-sans text-lg font-semibold tracking-tight">Prefer to talk directly?</h2>
-              <ul className="mt-5 space-y-4">
+              <ul className="mt-5 space-y-3.5">
                 {channels.map((c) => {
                   const inner = (
                     <>
@@ -66,20 +66,6 @@ export default function ContactPage() {
               </ul>
             </div>
 
-            <div className="rounded-lg bg-ink p-7 text-white shadow-lift">
-              <h2 className="font-sans text-lg font-semibold tracking-tight">What happens next</h2>
-              <ol className="mt-5 space-y-4">
-                {processSteps.slice(0, 3).map((p) => (
-                  <li key={p.step} className="flex gap-4">
-                    <span className="text-xs text-metal-light">{p.step}</span>
-                    <span>
-                      <span className="block font-semibold">{p.title}</span>
-                      <span className="block text-sm text-white/65">{p.desc}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
           </aside>
         </Container>
       </section>

@@ -24,6 +24,11 @@
 
   --animate-marquee: marquee 40s linear infinite;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-page-in: page-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes page-in {
+  from { opacity: 0; }
 }
 
 @keyframes marquee {

@@ -17,7 +17,7 @@ export default function WorkGrid() {
 
   return (
     <div>
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter projects">
+      <div className="no-scrollbar -mx-5 flex gap-1.5 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter projects">
         {filters.map((f) => {
           const count = f === "All" ? base.length : base.filter((p) => p.types.includes(f)).length;
           const on = active === f;
@@ -37,7 +37,7 @@ export default function WorkGrid() {
         })}
       </div>
 
-      <motion.div layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.div layout className="mt-6 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-6 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {list.map((p) => (
             <motion.div
@@ -46,7 +46,7 @@ export default function WorkGrid() {
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
-              transition={{ duration: 0.3 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             >
               <ProjectCard project={p} />
             </motion.div>
@@ -55,7 +55,7 @@ export default function WorkGrid() {
       </motion.div>
 
       {matching.length > list.length && (
-        <div className="mt-10 text-center">
+        <div className="mt-8 text-center sm:mt-10">
           <button onClick={() => setAll(true)} className="btn-shape bg-white px-7 py-4 text-[15px] font-medium text-ink shadow-card transition hover:-translate-y-0.5">
             Show all {matching.length} projects
           </button>
