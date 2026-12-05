@@ -200,87 +200,109 @@ function HeroCard({ card }: { card: Card }) {
 type MV = MotionValue<number>;
 
 /**
- * Real lighting for the whole page. The browser's own lighting engine
- * (SVG feDiffuseLighting + feSpotLight) works out how much light reaches each
- * point of a flat surface from two lights above it, plus ambient light. The
- * result is multiplied over everything on screen, so the page is lit the way a
- * real surface would be. It is fixed to the viewport (the lights belong to the
- * room, the page scrolls under them) and computed at a fraction of the screen
- * resolution, since light is smooth, then scaled up.
+ * Real lighting for the whole page. Each pixel is lit the way a flat, matte
+ * surface is lit by spotlights above it (Lambert's law, a spot's cos^n
+ * falloff and cone, the same model as SVG feSpotLight), plus ambient light.
+ * The result is multiplied over everything on screen. It is worked out in a
+ * small canvas, since light is smooth, and scaled up: a few milliseconds of
+ * script per change, with no filters for the browser to re-rasterise, so it
+ * stays smooth while the lights animate. It is fixed to the viewport (the
+ * lights belong to the room; the page scrolls under them).
+ *
+ * While the coloured lamps are on it is a true multiply. Once only white light
+ * is left, multiplying by a grey is the same as laying black over the page at
+ * the matching opacity, which browsers draw far more cheaply, so it switches to
+ * that; the two give the identical picture at the switch.
  */
 type LightMVs = Record<keyof LightState, MV>;
+const KEY_A = [1, 0.961, 0.918]; // #FFF5EA warm
+const KEY_B = [0.933, 0.949, 1]; // #EEF2FF cool
+const KEY_CONE = Math.cos((62 * Math.PI) / 180);
 function PageLight({ W, H, res, light }: { W: number; H: number; res: number; light: LightMVs }) {
-  const id = `light-${useId().replace(/:/g, "")}`;
-  const svg = useRef<SVGSVGElement>(null);
-  const keySpot = useRef<SVGFESpotLightElement>(null);
-  const keyDiffuse = useRef<SVGFEDiffuseLightingElement>(null);
-  const key2Spot = useRef<SVGFESpotLightElement>(null);
-  const key2Diffuse = useRef<SVGFEDiffuseLightingElement>(null);
-  const roomSpot = useRef<SVGFESpotLightElement>(null);
-  const roomDiffuse = useRef<SVGFEDiffuseLightingElement>(null);
-  const flood = useRef<SVGFEFloodElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const w = Math.max(1, Math.ceil(W / res)), h = Math.max(1, Math.ceil(H / res));
 
   useEffect(() => {
+    const el = canvas.current; if (!el) return;
+    const ctx = el.getContext("2d"); if (!ctx) return;
+    const img = ctx.createImageData(w, h);
+    const px = img.data;
     const v = (k: keyof LightState) => light[k].get();
     let raf = 0;
-    const apply = () => {
+
+    // one spotlight's contribution at every pixel, added into acc (r, g, b per pixel)
+    const addSpot = (acc: Float32Array, x0: number, y0: number, z0: number, ax: number, ay: number,
+      exp: number, kd: number, col: number[], cone: number) => {
+      if (kd <= 0.0005) return;
+      // spot axis, from the lamp to where it points (on the page, z = 0)
+      let sx = ax - x0, sy = ay - y0, sz = -z0;
+      const sl = Math.hypot(sx, sy, sz) || 1; sx /= sl; sy /= sl; sz /= sl;
+      const smooth = 0.02; // soften the cone edge
+      for (let j = 0, i = 0; j < h; j++) {
+        const y = (j + 0.5) * res;
+        const ly = y0 - y, ly2 = ly * ly, z2 = z0 * z0;
+        for (let k = 0; k < w; k++, i += 3) {
+          const lx = x0 - (k + 0.5) * res;
+          const inv = 1 / Math.sqrt(lx * lx + ly2 + z2);
+          const nDotL = z0 * inv; // surface faces straight up
+          if (nDotL <= 0) continue;
+          // angle between the beam axis and the direction to this point
+          const cosA = -(lx * sx + ly * sy + z0 * sz) * inv;
+          if (cosA <= cone) continue;
+          let f = Math.pow(cosA, exp);
+          if (cosA < cone + smooth) f *= (cosA - cone) / smooth;
+          const e = kd * nDotL * f;
+          acc[i] += e * col[0]; acc[i + 1] += e * col[1]; acc[i + 2] += e * col[2];
+        }
+      }
+    };
+
+    const acc = new Float32Array(w * h * 3);
+    const draw = () => {
       raf = 0;
-      const ks = keySpot.current, kd = keyDiffuse.current, rs = roomSpot.current, rd = roomDiffuse.current, f = flood.current, el = svg.current;
-      const ks2 = key2Spot.current, kd2 = key2Diffuse.current;
-      if (!ks || !kd || !ks2 || !kd2 || !rs || !rd || !f || !el) return;
-      const off = v("amb") >= 0.999 && v("kd") <= 0.001 && v("sKd") <= 0.001;
+      const amb = v("amb"), kd = v("kd"), sKd = v("sKd");
+      const off = amb >= 0.999 && kd <= 0.001 && sKd <= 0.001;
       el.style.display = off ? "none" : "block";
       if (off) return;
-      const set = (n: Element, a: string, x: number, dp = 1) => n.setAttribute(a, x.toFixed(dp));
-      set(ks, "x", v("sX")); set(ks, "y", v("sY")); set(ks, "z", v("sZ"));
-      set(ks, "pointsAtX", v("sAx")); set(ks, "pointsAtY", v("sAy")); set(ks, "specularExponent", v("sF"), 2);
-      set(kd, "diffuseConstant", Math.max(v("sKd"), 0), 3);
-      // the second spot is the first one's mirror image
-      set(ks2, "x", W - v("sX")); set(ks2, "y", v("sY")); set(ks2, "z", v("sZ"));
-      set(ks2, "pointsAtX", W - v("sAx")); set(ks2, "pointsAtY", v("sAy2")); set(ks2, "specularExponent", v("sF"), 2);
-      set(kd2, "diffuseConstant", Math.max(v("sKd"), 0), 3);
-      set(rs, "x", v("lx")); set(rs, "y", v("ly")); set(rs, "z", v("lz"));
-      set(rs, "pointsAtX", v("ax")); set(rs, "pointsAtY", v("ay")); set(rs, "specularExponent", v("focus"), 2);
-      set(rd, "diffuseConstant", Math.max(v("kd"), 0), 3);
-      set(f, "flood-opacity", Math.min(Math.max(v("amb"), 0), 1), 3);
+      const tinted = sKd > 0.001;
+      el.style.mixBlendMode = tinted ? "multiply" : "normal";
+      acc.fill(Math.min(Math.max(amb, 0), 1));
+      // room light: broad, white, no cone
+      addSpot(acc, v("lx"), v("ly"), v("lz"), v("ax"), v("ay"), v("focus"), kd, [1, 1, 1], -1);
+      // the two key spots: the second is the first one's mirror image
+      addSpot(acc, v("sX"), v("sY"), v("sZ"), v("sAx"), v("sAy"), v("sF"), sKd, KEY_A, KEY_CONE);
+      addSpot(acc, W - v("sX"), v("sY"), v("sZ"), W - v("sAx"), v("sAy2"), v("sF"), sKd, KEY_B, KEY_CONE);
+      if (tinted) {
+        for (let i = 0, o = 0; i < acc.length; i += 3, o += 4) {
+          px[o] = Math.min(acc[i], 1) * 255;
+          px[o + 1] = Math.min(acc[i + 1], 1) * 255;
+          px[o + 2] = Math.min(acc[i + 2], 1) * 255;
+          px[o + 3] = 255;
+        }
+      } else {
+        // white light only: black at (1 - light) opacity
+        for (let i = 0, o = 0; i < acc.length; i += 3, o += 4) {
+          px[o] = px[o + 1] = px[o + 2] = 0;
+          px[o + 3] = (1 - Math.min(acc[i], 1)) * 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
     };
-    const schedule = () => { if (!raf) raf = requestAnimationFrame(apply); };
-    apply();
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    draw();
     const subs = Object.values(light).map((m) => m.on("change", schedule));
     return () => { subs.forEach((u) => u()); if (raf) cancelAnimationFrame(raf); };
-  }, [light, W]);
+  }, [light, w, h, W, res]);
 
-  const w = Math.ceil(W / res), h = Math.ceil(H / res);
   return (
-    <svg
-      ref={svg}
+    <canvas
+      ref={canvas}
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[60]"
       width={w}
       height={h}
-      viewBox={`0 0 ${w * res} ${h * res}`}
-      style={{ transform: `scale(${res})`, transformOrigin: "0 0", willChange: "transform", mixBlendMode: "multiply", display: "none" }}
-    >
-      <filter id={id} filterUnits="userSpaceOnUse" x="0" y="0" width={w * res} height={h * res} colorInterpolationFilters="sRGB">
-        {/* key lights: two stage spots, warm from the left, cool from the right */}
-        <feDiffuseLighting ref={keyDiffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#FFF5EA" result="keyA">
-          <feSpotLight ref={keySpot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="62" />
-        </feDiffuseLighting>
-        <feDiffuseLighting ref={key2Diffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#EEF2FF" result="keyB">
-          <feSpotLight ref={key2Spot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="62" />
-        </feDiffuseLighting>
-        <feComposite in="keyA" in2="keyB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="key" />
-        {/* room light: broad and neutral */}
-        <feDiffuseLighting ref={roomDiffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#FFFFFF" result="room">
-          <feSpotLight ref={roomSpot} x="0" y="0" z="1000" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="1" />
-        </feDiffuseLighting>
-        <feComposite in="key" in2="room" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="lights" />
-        <feFlood ref={flood} floodColor="#FFFFFF" floodOpacity="1" result="ambient" />
-        <feComposite in="lights" in2="ambient" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" />
-      </filter>
-      {/* white, so that if a browser can't run the filter nothing gets darker */}
-      <rect width={w * res} height={h * res} fill="#FFFFFF" filter={`url(#${id})`} />
-    </svg>
+      className="pointer-events-none fixed left-0 top-0 z-[60]"
+      style={{ width: w * res, height: h * res, display: "none" }}
+    />
   );
 }
 
@@ -337,17 +359,26 @@ function SpotBeams({ W, H, light, sKd }: { W: number; H: number; light: LightSta
   );
 }
 
-/** A soft drop shadow cast away from the light, as a real object would. */
+/**
+ * A soft shadow cast away from the light, as a real object would. The shadow
+ * is painted once; when the light moves it only slides (a transform), so it
+ * costs almost nothing to animate.
+ */
 function LitShadow({ x, y, lx, ly, lz, lift = 30, children }: {
   x: number; y: number; lx: MV; ly: MV; lz: MV; lift?: number; children: React.ReactNode;
 }) {
-  // a tight, darker contact shadow plus a wide, faint one, both cast away from the light
-  const filter = useTransform([lx, ly, lz], ([a, b, c]: number[]) => {
-    const dx = ((x - a) * lift) / c, dy = ((y - b) * lift) / c + 4;
-    return `drop-shadow(${(dx * 0.25).toFixed(1)}px ${(dy * 0.25 + 1).toFixed(1)}px 3px rgb(11 11 15 / 0.16)) ` +
-      `drop-shadow(${dx.toFixed(1)}px ${dy.toFixed(1)}px ${(lift * 1.1).toFixed(0)}px rgb(11 11 15 / 0.2))`;
-  });
-  return <motion.div style={{ filter }}>{children}</motion.div>;
+  const dx = useTransform([lx, lz], ([a, c]: number[]) => ((x - a) * lift) / c);
+  const dy = useTransform([ly, lz], ([b, c]: number[]) => ((y - b) * lift) / c + 4);
+  return (
+    <div className="relative isolate">
+      <motion.div
+        aria-hidden
+        className="absolute inset-x-4 inset-y-5 -z-10 rounded-xl bg-ink/20 shadow-[0_0_36px_14px_rgba(11,11,15,0.2)]"
+        style={{ x: dx, y: dy, willChange: "transform" }}
+      />
+      <div className="shadow-[0_1px_3px_rgba(11,11,15,0.18)]">{children}</div>
+    </div>
+  );
 }
 
 /* ── Main component ───────────────────────────────────────────────────── */
@@ -382,8 +413,10 @@ export default function HeroIntro() {
   const emX = useMotionValue(0);
   const emY = useMotionValue(0);
   const emD = useMotionValue(0);
-  const emHalf = useTransform(emD, (d) => -d / 2);
   const emScale = useMotionValue(1);
+  // the emblem is drawn at one size (the board's) and scaled, so resizing it never relays out the page
+  const emBase = useMotionValue(1);
+  const emS = useTransform([emD, emScale, emBase], ([d, k, b]: number[]) => (d / b) * k);
   const emAppear = useMotionValue(0);
   const morph = useMotionValue(0);
   const quiver = useMotionValue(0);
@@ -414,10 +447,11 @@ export default function HeroIntro() {
     return (Math.atan2(vy, vx) * 180) / Math.PI;
   });
   // the dartboard casts a shadow; once it becomes the printed logo it has none
-  const boardShadow = useTransform([emD, emX, emY, lx, ly, lz, morph], ([d, x, y, a, b, c, m]: number[]) => {
-    const lift = d * 0.12;
-    const dx = ((x - a) * lift) / c, dy = ((y - b) * lift) / c + d * 0.04;
+  const boardShadow = useTransform([emX, emY, lx, ly, lz, morph], ([x, y, a, b, c, m]: number[]) => {
     const o = 0.4 * Math.max(0, 1 - m * 1.6);
+    if (o <= 0.002) return "none";
+    const d = emBase.get(), lift = d * 0.12;
+    const dx = ((x - a) * lift) / c, dy = ((y - b) * lift) / c + d * 0.04;
     return `${dx.toFixed(1)}px ${dy.toFixed(1)}px ${(d * 0.26).toFixed(1)}px -${(d * 0.06).toFixed(1)}px rgb(11 11 15 / ${o.toFixed(2)})`;
   });
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -443,6 +477,7 @@ export default function HeroIntro() {
   });
 
   const L = size ? getLayout(size.W, size.H) : null;
+  const emBox = L ? BOARD_R * 2 * L.s : 1;
 
   // keep the arrow on the string while it's being drawn
   useEffect(() => pull.on("change", (v) => { if (!released.current) arrowX.set(NOCK - v); }), [pull, arrowX]);
@@ -480,48 +515,49 @@ export default function HeroIntro() {
     window.dispatchEvent(new Event("sociops:intro-done"));
   }, [emAppear, emD, emScale, emX, emY, morph, quiver, setLight, shine, shooterOpacity, stopAll, stuck, tweenLight]);
 
-  // after the hit, one continuous move: the lights come up, the board turns into
-  // the logo where it hangs, then rises and settles into place as the work
-  // glides out from behind it. Every step overlaps the next, so nothing stops.
+  // after the hit, one continuous move: the house lights fade up as the lamps go
+  // down, the board shudders, turns into the logo and glides up into place as one
+  // motion while the work drifts out from behind it. Every step overlaps the next.
   const afterHit = useCallback(async (id: number) => {
     const lay = L_ref.current!;
     const ok = () => run.current === id;
     const t0 = performance.now();
     const at = async (sec: number) => { const w = t0 + sec * 1000 - performance.now(); if (w > 0) await sleep(w); return ok(); };
     setPhase("hit");
-    // the hit switches the lights on: the spots snap off, the house lights strike, one soft flicker, then full
     const room = roomLight(lay);
-    track(animate(sKd, 0, { duration: 0.3, ease: "easeOut" }));
-    track(animate(amb, [amb.get(), room.amb * 0.82, room.amb * 0.62, room.amb], { duration: 1, times: [0, 0.14, 0.26, 1], ease: ["easeOut", "easeInOut", EASE_OUT] }));
-    track(animate(kd, [kd.get(), room.kd * 0.82, room.kd * 0.62, room.kd], { duration: 1, times: [0, 0.14, 0.26, 1], ease: ["easeOut", "easeInOut", EASE_OUT] }));
-    track(animate(emScale, [1, 0.96, 1.015, 1], { duration: 0.7, times: [0, 0.2, 0.55, 1], ease: "easeOut" }));
-    track(animate(quiver, [0, -4.5, 3.5, -2, 1.2, -0.5, 0], { duration: 1, ease: "easeOut" }));
+    // lights: a smooth cross-fade, quick at first and settling gently
+    const LIGHTS_UP: [number, number, number, number] = [0.22, 0.65, 0.3, 1];
+    track(animate(sKd, 0, { duration: 0.7, ease: [0.3, 0, 0.3, 1] }));
+    track(animate(amb, room.amb, { duration: 1.1, ease: LIGHTS_UP }));
+    track(animate(kd, room.kd, { duration: 1.1, ease: LIGHTS_UP }));
+    // the impact: real damped springs, so the shudder dies away naturally
+    track(animate(emScale, 1, { type: "spring", velocity: -1.1, stiffness: 520, damping: 20 }));
+    track(animate(quiver, 0, { type: "spring", velocity: -110, stiffness: 380, damping: 9, restDelta: 0.01 }));
     // the bow sinks away
-    track(animate(shooterOpacity, 0, { duration: 0.9, delay: 0.3, ease: EASE_IN_OUT }));
-    track(animate(shooterDrop, 90, { duration: 1.1, delay: 0.3, ease: EASE_IN_OUT }));
+    track(animate(shooterOpacity, 0, { duration: 0.9, delay: 0.25, ease: EASE_IN_OUT }));
+    track(animate(shooterDrop, 90, { duration: 1.1, delay: 0.25, ease: EASE_IN_OUT }));
 
-    if (!(await at(0.4))) return;
+    if (!(await at(0.35))) return;
     setPhase("center");
-    // the board becomes the logo where it is, swelling a touch as it turns
-    const d0 = emD.get(), d1 = lay.logoFinal.d;
-    track(animate(morph, 1, { duration: 1.4, ease: EASE_IN_OUT }));
-    track(animate(emD, [d0, d0 * 1.08, d1], { duration: 2.3, times: [0, 0.4, 1], ease: [EASE_IN_OUT, EASE_IN_OUT] }));
-    // then floats up into its place at the top
-    track(animate(emX, lay.logoFinal.x, { duration: 1.8, delay: 0.5, ease: EASE_IN_OUT }));
-    track(animate(emY, lay.logoFinal.y, { duration: 1.8, delay: 0.5, ease: EASE_IN_OUT }));
+    // the board becomes the logo while it glides up and shrinks into place, all in one motion
+    const GLIDE: [number, number, number, number] = [0.6, 0, 0.3, 1];
+    track(animate(morph, 1, { duration: 1.5, ease: EASE_IN_OUT }));
+    track(animate(emD, lay.logoFinal.d, { duration: 2, delay: 0.1, ease: GLIDE }));
+    track(animate(emX, lay.logoFinal.x, { duration: 2, delay: 0.1, ease: GLIDE }));
+    track(animate(emY, lay.logoFinal.y, { duration: 2, delay: 0.1, ease: GLIDE }));
 
     if (!(await at(1.3))) return;
     // the purple metal catches the light
     setPhase("logo");
-    track(animate(shine, 1, { duration: 0.6 }));
+    track(animate(shine, 1, { duration: 0.8, ease: EASE_IN_OUT }));
     glint.set(-1.4);
-    track(animate(glint, 1.4, { duration: 1.2, ease: EASE_IN_OUT }));
+    track(animate(glint, 1.4, { duration: 1.3, ease: EASE_IN_OUT }));
 
-    if (!(await at(1.55))) return;
-    // the work glides out from behind the rising logo
+    if (!(await at(1.5))) return;
+    // the work drifts out from behind the rising logo
     setPhase("burst");
 
-    if (!(await at(2.75))) return;
+    if (!(await at(2.5))) return;
     finish();
   }, [amb, emD, emScale, emX, emY, finish, glint, kd, morph, quiver, sKd, shine, shooterDrop, shooterOpacity, track]);
 
@@ -582,6 +618,7 @@ export default function HeroIntro() {
       const W = e.contentRect.width, H = e.contentRect.height;
       const lay = getLayout(W, H);
       L_ref.current = lay;
+      emBase.set(BOARD_R * 2 * lay.s);
       setSize({ W, H });
       if (first) {
         first = false;
@@ -603,7 +640,7 @@ export default function HeroIntro() {
       ro.disconnect();
       document.documentElement.style.overflow = "";
     };
-  }, [emD, emX, emY, finish, setLight, start]);
+  }, [emBase, emD, emX, emY, finish, setLight, start]);
 
   // Space / Enter shoots while aiming; Escape or scrolling skips the intro
   useEffect(() => {
@@ -762,17 +799,22 @@ export default function HeroIntro() {
           )}
 
           {/* ── Work cards glide out from behind the logo ───────────────── */}
-          {atLeast(phase, "burst") &&
+          {phase !== "init" &&
             cardList.map((card, i) => {
               const spot = spots[i];
               const W = size!.W, H = size!.H;
+              const out = atLeast(phase, "burst");
+              const home = { x: L.logoFinal.x, y: L.logoFinal.y + 10, scale: 0.45, opacity: 0, rotate: 0 };
               return (
                 <motion.div
                   key={`${card.name}-${i}`}
-                  className="absolute left-0 top-0 z-10 hover:z-[12]"
-                  initial={{ x: emX.get(), y: emY.get(), scale: 0.45, opacity: 0, rotate: 0 }}
-                  animate={{ x: W / 2 + spot.x * W, y: H / 2 + spot.y * H, scale: cardScale, opacity: [0, 0, 1], rotate: spot.r }}
-                  transition={{ duration: 1.9, ease: [0.22, 1, 0.36, 1], delay: i * 0.07, opacity: { duration: 1.1, times: [0, 0.25, 1], delay: i * 0.07, ease: "easeOut" } }}
+                  className={`absolute left-0 top-0 z-10 hover:z-[12] ${out ? "" : "pointer-events-none"}`}
+                  style={{ willChange: "transform, opacity" }}
+                  initial={home}
+                  animate={out ? { x: W / 2 + spot.x * W, y: H / 2 + spot.y * H, scale: cardScale, opacity: 1, rotate: spot.r } : home}
+                  transition={out
+                    ? { duration: 2, ease: [0.2, 0.9, 0.3, 1], delay: i * 0.06, opacity: { duration: 0.9, delay: 0.1 + i * 0.06, ease: [0.3, 0, 0.3, 1] } }
+                    : { duration: 0 }}
                 >
                   <Link
                     href="/portfolio"
@@ -781,8 +823,9 @@ export default function HeroIntro() {
                     tabIndex={done ? 0 : -1}
                   >
                     <motion.div
-                      animate={{ y: [0, -12, 0], rotate: [0, i % 2 ? 1.2 : -1.2, 0] }}
-                      transition={{ duration: 5.5 + (i % 3) * 0.9, repeat: Infinity, ease: "easeInOut", delay: 1.4 + i * 0.35 }}
+                      style={{ willChange: "transform" }}
+                      animate={out ? { y: [0, -12, 0], rotate: [0, i % 2 ? 1.2 : -1.2, 0] } : { y: 0, rotate: 0 }}
+                      transition={out ? { duration: 5.5 + (i % 3) * 0.9, repeat: Infinity, ease: "easeInOut", delay: 1.6 + i * 0.35 } : { duration: 0 }}
                     >
                       <motion.div
                         whileHover={{ scale: 1.08 }}
@@ -801,7 +844,10 @@ export default function HeroIntro() {
 
           {/* ── Emblem: dartboard that becomes the logo ─────────────────── */}
           <motion.div className="pointer-events-none absolute left-0 top-0 z-20" style={{ x: emX, y: emY }}>
-            <motion.div className="absolute" style={{ width: emD, height: emD, left: emHalf, top: emHalf, scale: emScale, opacity: emAppear }}>
+            <motion.div
+              className="absolute"
+              style={{ width: emBox, height: emBox, left: -emBox / 2, top: -emBox / 2, scale: emS, opacity: emAppear, willChange: "transform" }}
+            >
               <motion.div className="absolute inset-0 rounded-full" style={{ boxShadow: boardShadow }} />
               <Emblem morph={morph} angle={lightAngle} glint={glint} shine={shine} quiver={quiver} arrow={stuck}
                 className="absolute inset-0 h-full w-full" />
