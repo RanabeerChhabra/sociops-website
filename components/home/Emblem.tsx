@@ -40,7 +40,7 @@ export default function Emblem({
   const bull = useMix(morph, BULL.dart, BULL.logo);
   const bullFill = useTransform(morph, [0.2, 0.8], [VIOLET, INK]);
 
-  // arrow: black shaft + purple feathers in the board, all purple metal in the logo
+  // arrow: purple metal throughout, the same arrow that was shot
   const geo = useTransform([morph, quiver], ([m, q]: number[]) => arrowGeometry(m, q));
   const shaft = useTransform(geo, (g) => g.shaft);
   const shaftW = useTransform(geo, (g) => g.shaftWidth);
@@ -52,7 +52,6 @@ export default function Emblem({
   const side = useTransform([morph, quiver, angle], ([m, q, a]: number[]) => litSide(m, q, a));
   const fillA = useTransform(side, (v) => (v < 0 ? VIOLET_LIT : VIOLET_SHADE));
   const fillB = useTransform(side, (v) => (v < 0 ? VIOLET_SHADE : VIOLET_LIT));
-  const shaftColor = useTransform(morph, [0.3, 0.9], [INK, VIOLET]);
   const headOp = useTransform(morph, [0.5, 0.9], [0, 1]);
   const metal = useTransform(morph, [0.6, 1], [0, 1]);
 
@@ -64,7 +63,7 @@ export default function Emblem({
     return g.line(14, g.len - 3, side * g.shaftWidth * 0.25);
   });
   const hlW = useTransform(geo, (g) => g.shaftWidth * 0.5);
-  const hlOp = useTransform([metal, shine], ([m, s]: number[]) => m * (0.75 + s * 0.25));
+  const hlOp = useTransform(shine, (s) => 0.75 + s * 0.25);
   // glint sliding along the shaft
   const gl = useTransform([morph, quiver, glint], ([m, q, v]: number[]) => {
     const g = arrowGeometry(m, q);
@@ -87,7 +86,7 @@ export default function Emblem({
 
       {/* arrow */}
       <motion.g style={{ opacity: arrow }}>
-        <motion.path d={shaft} strokeWidth={shaftW} strokeLinecap="round" fill="none" style={{ stroke: shaftColor }} />
+        <motion.path d={shaft} strokeWidth={shaftW} strokeLinecap="round" fill="none" stroke={VIOLET} />
         <motion.path d={hl} stroke={VIOLET_LIT} strokeWidth={hlW} strokeLinecap="round" fill="none" style={{ opacity: hlOp }} />
         <motion.g style={{ opacity: headOp }}>
           <motion.path d={headA} style={{ fill: fillA }} />

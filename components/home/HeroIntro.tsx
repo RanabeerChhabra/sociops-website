@@ -92,9 +92,9 @@ function getLayout(W: number, H: number) {
 
 /*
   Light presets. Lights off screen above the page, plus ambient:
-    key  (s*): a pair of narrow stage spots from two angles: one high on the
-               left (warm) picks out the board, its mirror image high on the
-               right (cool) picks out the bow; sAy2 is where the second one aims
+    key  (s*): a pair of low spots on the floor at the bottom corners, warm on
+               the left and cool on its mirror image on the right, both tilted
+               up at the board; sAy2 is where the second one aims
     room (l*): a broad overhead light that fills the whole page
   Positions are px; z is the height above the page. Nothing moves between
   presets: the lights only cross-fade, as real house lights do.
@@ -111,11 +111,12 @@ const roomPos = (l: ReturnType<typeof getLayout>, cx = l.W / 2, cy = l.H * 0.4) 
   lx: l.W * 0.35 + (cx - l.W / 2) * 0.3, ly: -l.H * 0.35 + (cy - l.H * 0.4) * 0.1, lz: l.H * 1.2,
   ax: l.W * 0.5 + (cx - l.W / 2) * 0.25, ay: l.H * 0.6, focus: 1,
 });
-// the dark room before the shot: house lights off, two spots cross on the bow and the board
+// the dark room before the shot: house lights off, two dim floor spots in the
+// bottom corners tilted up at the board. The bow sits in their spill, just lit enough to see
 const darkLight = (l: ReturnType<typeof getLayout>): LightState => ({
-  amb: 0.01, kd: 0, sKd: 1.3, ...roomPos(l),
-  sX: l.mobile ? -l.W * 0.15 : l.W * 0.17, sY: -l.H * 0.22, sZ: l.H * (l.mobile ? 0.8 : 0.85),
-  sAx: l.W / 2, sAy: l.board.y + 6 * l.s, sAy2: l.bow.y + 10 * l.s, sF: 5,
+  amb: 0.02, kd: 0, sKd: 0.62, ...roomPos(l),
+  sX: l.mobile ? -l.W * 0.1 : l.W * 0.06, sY: l.H * 1.06, sZ: l.H * (l.mobile ? 0.4 : 0.36),
+  sAx: l.W / 2, sAy: l.board.y, sAy2: l.board.y, sF: 14,
 });
 // house lights up
 const roomLight = (l: ReturnType<typeof getLayout>, cx?: number, cy?: number): LightState =>
@@ -125,16 +126,40 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /* ── Vector pieces ─────────────────────────────────────────────────────── */
 
-function ArrowSvg() {
+/**
+ * The arrow on the bow, in the same purple metal as the logo: a round shaft
+ * drawn as flat bands (bright ridge, base, dark underside), a faceted head
+ * and feathers, and a glint that runs up the shaft now and then.
+ */
+function ArrowSvg({ glint = true }: { glint?: boolean }) {
+  const tip = ARROW + 4, neck = ARROW - 20;
   return (
-    <svg width={ARROW} height="26" viewBox={`0 -13 ${ARROW} 26`} className="block overflow-visible">
-      {/* fletching */}
-      <path d="M2 0 L-10 -8 L14 -8 L26 0 Z" fill="#9A73F5" />
-      <path d="M2 0 L26 0 L14 8 L-10 8 Z" fill="#4A1A9E" />
-      {/* shaft */}
-      <path d={`M0 0 L${ARROW - 14} 0`} stroke="#0B0B0F" strokeWidth="3" strokeLinecap="round" />
-      {/* head */}
-      <path d={`M${ARROW - 18} -6 L${ARROW + 2} 0 L${ARROW - 18} 6 Z`} fill="#0B0B0F" />
+    <svg width={ARROW} height="30" viewBox={`0 -15 ${ARROW} 30`} className="block overflow-visible">
+      {/* feathers: lit and shaded facets */}
+      <path d="M4 0 L-10 -9 L16 -9 L30 0 Z" fill="#9A73F5" />
+      <path d="M4 0 L30 0 L16 9 L-10 9 Z" fill="#4A1A9E" />
+      <path d="M-10 -9 L16 -9 L17 -7.6 L-7.8 -7.6 Z" fill="#C4ABFF" />
+      {/* nock */}
+      <rect x="-14" y="-2.6" width="8" height="5.2" rx="1.4" fill="#2A0E66" />
+      {/* shaft: base, bright ridge, dark underside */}
+      <path d={`M-6 0 L${neck + 2} 0`} stroke="#6A2FD8" strokeWidth="4.4" strokeLinecap="round" />
+      <path d={`M-4 -1.1 L${neck} -1.1`} stroke="#B897FF" strokeWidth="1.3" strokeLinecap="round" />
+      <path d={`M-4 1.5 L${neck} 1.5`} stroke="#3B1285" strokeWidth="1.2" strokeLinecap="round" />
+      {/* collar where the head is fixed */}
+      <rect x={neck - 3} y="-3.2" width="5" height="6.4" rx="1" fill="#4A1A9E" />
+      <rect x={neck - 3} y="-3.2" width="5" height="2.4" rx="1" fill="#B897FF" />
+      {/* head: two facets with a bright edge */}
+      <path d={`M${neck} -7.5 L${tip} 0 L${neck + 4} 0 Z`} fill="#9A73F5" />
+      <path d={`M${neck + 4} 0 L${tip} 0 L${neck} 7.5 Z`} fill="#4A1A9E" />
+      <path d={`M${neck} -7.5 L${tip} 0`} stroke="#E2D4FF" strokeWidth="1" strokeLinecap="round" />
+      {glint && (
+        <motion.rect
+          y="-2.2" width="16" height="4.4" rx="2.2" fill="#FFFFFF"
+          initial={{ x: -10, opacity: 0 }}
+          animate={{ x: [-10, neck - 12], opacity: [0, 0.85, 0.85, 0] }}
+          transition={{ duration: 1.1, ease: [0.45, 0, 0.2, 1], repeat: Infinity, repeatDelay: 2.4, delay: 1.8, opacity: { duration: 1.1, times: [0, 0.15, 0.8, 1], repeat: Infinity, repeatDelay: 2.4, delay: 1.8 } }}
+        />
+      )}
     </svg>
   );
 }
@@ -239,10 +264,10 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
       <filter id={id} filterUnits="userSpaceOnUse" x="0" y="0" width={w * res} height={h * res} colorInterpolationFilters="sRGB">
         {/* key lights: two stage spots, warm from the left, cool from the right */}
         <feDiffuseLighting ref={keyDiffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#FFF5EA" result="keyA">
-          <feSpotLight ref={keySpot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="11" />
+          <feSpotLight ref={keySpot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="62" />
         </feDiffuseLighting>
         <feDiffuseLighting ref={key2Diffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#EEF2FF" result="keyB">
-          <feSpotLight ref={key2Spot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="11" />
+          <feSpotLight ref={key2Spot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="62" />
         </feDiffuseLighting>
         <feComposite in="keyA" in2="keyB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="key" />
         {/* room light: broad and neutral */}
@@ -265,13 +290,13 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
  */
 function SpotBeams({ W, H, light, sKd }: { W: number; H: number; light: LightState; sKd: MV }) {
   const id = `beam-${useId().replace(/:/g, "")}`;
-  const opacity = useTransform(sKd, (k) => Math.min(Math.max(k / 1.3, 0), 1));
+  const opacity = useTransform(sKd, (k) => Math.min(Math.max(k / 0.62, 0), 1));
   const beam = (sx: number, ax: number, ay: number) => {
     const sy = light.sY;
     const dx = ax - sx, dy = ay - sy, len = Math.hypot(dx, dy);
     const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
     // narrow at the lamp, as wide as the pool where it lands
-    const r0 = 10, r1 = Math.hypot(len, light.sZ) * Math.tan((11 * Math.PI) / 180) * 0.9;
+    const r0 = 8, r1 = Math.hypot(len, light.sZ) * 0.17;
     const ex = sx + ux * len, ey = sy + uy * len;
     return {
       points: [
@@ -295,8 +320,8 @@ function SpotBeams({ W, H, light, sKd }: { W: number; H: number; light: LightSta
           return (
             <linearGradient key={k as string} id={`${id}-${k}`} gradientUnits="userSpaceOnUse" x1={q.x1} y1={q.y1} x2={q.x2} y2={q.y2}>
               <stop offset="0" stopColor={c as string} stopOpacity="0.16" />
-              <stop offset="0.7" stopColor={c as string} stopOpacity="0.06" />
-              <stop offset="1" stopColor={c as string} stopOpacity="0.02" />
+              <stop offset="0.6" stopColor={c as string} stopOpacity="0.05" />
+              <stop offset="1" stopColor={c as string} stopOpacity="0" />
             </linearGradient>
           );
         })}
@@ -681,21 +706,27 @@ export default function HeroIntro() {
         <>
           {/* ── Shooter: bow at the bottom + flying arrow ───────────── */}
           {showShooter && (
+            // drawn above the room lighting: the bow sits right by the floor lamps, so it is the brightest thing in the dark
             <motion.div
-              className="pointer-events-none absolute left-0 top-0"
+              className="pointer-events-none absolute left-0 top-0 z-[62]"
               style={{ x: L.bow.x, y: L.bow.y, opacity: shooterOpacity }}
             >
               <motion.div style={{ y: shooterDrop }}>
                 <div style={{ transform: `rotate(${L.angle}deg) scale(${L.s})`, transformOrigin: "0 0" }}>
                   <svg width="140" height="270" viewBox="-70 -135 140 270" className="absolute -left-[70px] -top-[135px] overflow-visible drop-shadow-[0_10px_14px_rgba(11,11,15,0.28)]">
-                    <motion.path d={string} stroke="#0B0B0F" strokeWidth="1.6" fill="none" opacity="0.7" />
-                    <motion.path d={limb} stroke="#0B0B0F" strokeWidth="8" fill="none" strokeLinecap="round" />
+                    {/* the string catches the lamp light */}
+                    <motion.path d={string} stroke="#D9D9E3" strokeWidth="1.4" fill="none" opacity="0.75" />
+                    {/* limbs: dark gunmetal with a lit edge on the side facing the floor lamps */}
+                    <motion.path d={limb} stroke="#14141B" strokeWidth="8" fill="none" strokeLinecap="round" />
+                    <motion.path d={limb} stroke="#8E8EA0" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.8" transform="translate(-2.6 0)" />
                     <rect x="11" y="-24" width="17" height="48" rx="6" fill="#6A2FD8" />
                     <path d="M17 -24 h5 a6 6 0 0 1 6 6 v36 a6 6 0 0 1 -6 6 h-5 Z" fill="#4A1A9E" />
                     <rect x="13" y="-21" width="3" height="42" rx="1.5" fill="#9A73F5" />
                   </svg>
                   <motion.div className="absolute -top-[13px] left-0" style={{ x: arrowX, opacity: flyOpacity }}>
-                    <div className="drop-shadow-[0_8px_8px_rgba(11,11,15,0.25)]"><ArrowSvg /></div>
+                    <div style={{ filter: "drop-shadow(3px 0 2px rgb(11 11 15 / 0.35)) drop-shadow(16px 0 10px rgb(11 11 15 / 0.32))" }}>
+                      <ArrowSvg />
+                    </div>
                   </motion.div>
                 </div>
               </motion.div>
