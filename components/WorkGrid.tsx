@@ -7,10 +7,13 @@ import ProjectCard from "@/components/ProjectCard";
 
 const filters: ("All" | WorkType)[] = ["All", "Social media", "Website", "Lead generation"];
 
-export default function WorkGrid({ featuredOnly = false }: { featuredOnly?: boolean }) {
+export default function WorkGrid() {
   const [active, setActive] = useState<(typeof filters)[number]>("All");
-  const base = featuredOnly ? projects.filter((p) => p.featured) : projects;
-  const list = active === "All" ? base : base.filter((p) => p.types.includes(active));
+  const [all, setAll] = useState(false);
+  const base = projects;
+  const matching = active === "All" ? base : base.filter((p) => p.types.includes(active));
+  // keep the page short: the first six, then the rest on request
+  const list = all ? matching : matching.slice(0, 6);
 
   return (
     <div>
@@ -23,7 +26,7 @@ export default function WorkGrid({ featuredOnly = false }: { featuredOnly?: bool
               key={f}
               role="tab"
               aria-selected={on}
-              onClick={() => setActive(f)}
+              onClick={() => { setActive(f); setAll(false); }}
               className={`shrink-0 rounded-none px-5 py-2.5 text-sm font-semibold transition ${
                 on ? "bg-ink text-white" : "bg-mist text-ink/70 hover:bg-ink/10"
               }`}
@@ -50,6 +53,14 @@ export default function WorkGrid({ featuredOnly = false }: { featuredOnly?: bool
           ))}
         </AnimatePresence>
       </motion.div>
+
+      {matching.length > list.length && (
+        <div className="mt-10 text-center">
+          <button onClick={() => setAll(true)} className="bg-white px-7 py-4 text-[15px] font-medium text-ink shadow-card transition hover:-translate-y-0.5">
+            Show all {matching.length} projects
+          </button>
+        </div>
+      )}
     </div>
   );
 }

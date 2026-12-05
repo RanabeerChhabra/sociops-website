@@ -9,11 +9,11 @@ export const contact = {
   location: "New Delhi, India · Working worldwide",
 };
 
+// main navigation: three links, plus the "Let's talk" button that goes to /contact
 export const nav = [
-  { label: "Services", href: "/services" },
+  { label: "Services", href: "/#services" },
   { label: "Work", href: "/portfolio" },
   { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
 ];
 
 export const stats = [
@@ -30,31 +30,10 @@ export const clients = [
   "Wedding Curator", "Black Rider Production", "Bersh Studio", "PLOT", "weevr",
 ];
 
-/* ── Services, grouped by the stage of the funnel they serve ─────────────── */
+/* ── Services ──────────────────────────────────────────────────────────── */
 
 export type ServiceKey =
   | "social" | "content" | "seo" | "ads" | "web" | "uiux" | "ai";
-
-export const funnel = [
-  {
-    step: "01",
-    name: "Get discovered",
-    outcome: "An audience that knows, follows and trusts your brand.",
-    services: ["social", "content", "seo"] as ServiceKey[],
-  },
-  {
-    step: "02",
-    name: "Turn attention into leads",
-    outcome: "A steady pipeline of enquiries from people ready to buy.",
-    services: ["ads", "web", "uiux"] as ServiceKey[],
-  },
-  {
-    step: "03",
-    name: "Scale what works",
-    outcome: "Lower cost per lead and compounding growth every month.",
-    services: ["ai"] as ServiceKey[],
-  },
-];
 
 export const services: Record<ServiceKey, {
   title: string;
@@ -170,40 +149,6 @@ export const services: Record<ServiceKey, {
     icon: "spark",
   },
 };
-
-/* ── Core competencies (home) ────────────────────────────────────────────── */
-
-export const competencies = [
-  {
-    value: "50+",
-    label: "qualified leads per campaign",
-    title: "Performance marketing",
-    desc: "Meta and Google campaigns built around cost per lead, not likes.",
-  },
-  {
-    value: "20",
-    label: "posts + 10 reels a month",
-    title: "Always-on content engine",
-    desc: "An in-house team that plans, shoots and edits, so your feed never goes quiet.",
-  },
-  {
-    value: "2×",
-    label: "average organic traffic",
-    title: "Websites that convert",
-    desc: "Fast, SEO-ready sites designed around one goal: more enquiries.",
-  },
-  {
-    value: "8,780+",
-    label: "followers grown for one client",
-    title: "Audience growth",
-    desc: "Strategy, community and creative that compound month after month.",
-  },
-];
-
-export const industries = [
-  "Weddings & events", "Consulting & advisory", "E-commerce & retail",
-  "Food & hospitality", "Entertainment", "Tech & platforms",
-];
 
 /* ── Work ────────────────────────────────────────────────────────────────── */
 
@@ -380,9 +325,7 @@ export const reels = [
   { src: "bts", label: "Behind the scenes" },
 ];
 
-export const posts = ["post_1", "post_2", "post_3", "post_4", "post_5"];
-
-/* ── Process ─────────────────────────────────────────────────────────────── */
+/* ── Process (contact page: what happens next) ───────────────────────────── */
 
 export const processSteps = [
   {
@@ -428,21 +371,6 @@ export const disciplines = [
   { title: "Performance", desc: "Meta and Google ads, funnels and tracking." },
   { title: "Content & production", desc: "Shoots, reels, design and copy." },
   { title: "Web & tech", desc: "Websites, landing pages and automation." },
-];
-
-export const milestones = [
-  { year: "2023", title: "Founded", desc: "Sociops Media launches with a focus on Indian brands and weddings." },
-  { year: "2023", title: "First 10 clients", desc: "Websites, social media and ad campaigns delivered." },
-  { year: "2024", title: "Going global", desc: "First clients from the UAE, UK and US come on board." },
-  { year: "2024", title: "50+ brands", desc: "Crossed 50 brand transformations across 10+ industries." },
-  { year: "2025", title: "AI marketing", desc: "Launched AI-powered marketing and automation services." },
-];
-
-export const values = [
-  { title: "Results over vanity", desc: "We report on leads, sales and cost per result, not just likes." },
-  { title: "One accountable team", desc: "Strategy, content, ads and web under one roof. No hand-offs, no blame games." },
-  { title: "Radical transparency", desc: "You see every rupee spent and every result earned, every month." },
-  { title: "Craft that stands out", desc: "Premium creative that makes your brand look as good as it is." },
 ];
 
 /* ── Testimonials ────────────────────────────────────────────────────────── */

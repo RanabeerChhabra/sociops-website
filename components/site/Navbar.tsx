@@ -23,13 +23,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [showBar, setShowBar] = useState(false);
   const [introPlaying, setIntroPlaying] = useState(pathname === "/");
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 24);
-      setShowBar(window.scrollY > 640);
     };
     const onStart = () => setIntroPlaying(true);
     const onDone = () => setIntroPlaying(false);
@@ -90,9 +88,11 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             <Link
               href="/contact"
-              className="hidden items-center gap-2 rounded-none bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(11,11,15,0.6)] transition hover:-translate-y-0.5 hover:bg-violet sm:inline-flex"
+              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5 sm:px-5 ${
+                onDark ? "bg-white text-ink" : "bg-ink text-white shadow-[0_10px_24px_-10px_rgba(11,11,15,0.6)] hover:bg-violet"
+              }`}
             >
-              Get a free growth plan
+              Let&apos;s talk
             </Link>
             <button
               onClick={() => setOpen((o) => !o)}
@@ -119,7 +119,7 @@ export default function Navbar() {
             className="fixed inset-0 z-40 flex flex-col bg-ink px-5 pb-8 pt-24 md:hidden"
           >
             <nav className="flex flex-col" aria-label="Mobile">
-              {[{ label: "Home", href: "/" }, ...nav].map((item, i) => (
+              {[...nav, { label: "Contact", href: "/contact" }].map((item, i) => (
                 <motion.div key={item.href} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i }}>
                   <Link
                     href={item.href}
@@ -133,37 +133,13 @@ export default function Navbar() {
                 </motion.div>
               ))}
             </nav>
-            <div className="mt-auto space-y-3">
-              <Link href="/contact" className="flex w-full items-center justify-center gap-2 rounded-none metal-violet py-4 font-semibold text-white">
-                Get a free growth plan <ArrowRight className="size-4" />
-              </Link>
-              <a href={contact.phoneHref} className="flex w-full items-center justify-center gap-2 rounded-none bg-white/10 py-4 font-semibold text-white">
-                <Phone className="size-4" /> {contact.phone}
-              </a>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Sticky mobile action bar */}
-      <AnimatePresence>
-        {showBar && !open && pathname !== "/contact" && (
-          <motion.div
-            initial={{ y: 100 }}
-            animate={{ y: 0 }}
-            exit={{ y: 100 }}
-            transition={{ type: "spring", damping: 26, stiffness: 300 }}
-            className="fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-none bg-ink p-1.5 shadow-2xl shadow-ink/40 md:hidden"
-          >
-            <Link href="/contact" className="flex flex-1 items-center justify-center gap-2 rounded-none metal-violet py-3 text-sm font-semibold text-white">
-              Get a free growth plan
-            </Link>
-            <a href={contact.phoneHref} aria-label="Call us" className="grid size-11 place-items-center rounded-full bg-white/10 text-white">
-              <Phone className="size-4" />
+            <a href={contact.phoneHref} className="mt-auto flex w-full items-center justify-center gap-2 bg-white/10 py-4 font-semibold text-white">
+              <Phone className="size-4" /> {contact.phone}
             </a>
           </motion.div>
         )}
       </AnimatePresence>
+
     </>
   );
 }

@@ -625,7 +625,9 @@ export default function HeroIntro() {
         let seen = false;
         try { seen = sessionStorage.getItem(SEEN_KEY) === "1"; } catch {}
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (seen || reduced) finish(true);
+        // arriving with a link to a section (e.g. /#services) goes straight there
+        const deepLink = window.location.hash.length > 1;
+        if (seen || reduced || deepLink) finish(true);
         else start();
       } else if (phaseRef.current === "done") {
         emX.set(lay.logoFinal.x); emY.set(lay.logoFinal.y); emD.set(lay.logoFinal.d);
@@ -918,7 +920,7 @@ export default function HeroIntro() {
           )}
           {done && !L.mobile && (
             <motion.a
-              href="#what-we-do"
+              href="#services"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 0.8 }}
               className="absolute bottom-7 left-1/2 z-40 hidden -translate-x-1/2 flex-col items-center gap-1 text-sm font-medium text-ink/45 transition hover:text-ink lg:flex"
             >

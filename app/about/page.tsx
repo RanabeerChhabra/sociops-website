@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { milestones, stats, values } from "@/lib/content";
+import { stats } from "@/lib/content";
 import { Container, PageHeader, SectionHeading } from "@/components/ui";
 import Reveal from "@/components/Reveal";
 import Team from "@/components/home/Team";
@@ -48,44 +48,7 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      {/* Values */}
-      <section className="bg-ink py-20 text-white sm:py-32">
-        <Container>
-          <SectionHeading dark eyebrow="What we stand for" title={<>How we work with <span className="text-violet-light">every client.</span></>} />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {values.map((v, i) => (
-              <Reveal key={v.title} delay={i * 0.08}>
-                <div className="h-full rounded-lg bg-white/5 p-7 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)]">
-                  <span className="text-xs text-violet-light">0{i + 1}</span>
-                  <h3 className="mt-4 text-xl font-bold tracking-tight">{v.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-white/60">{v.desc}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Container>
-      </section>
-
       <Team />
-
-      {/* Timeline */}
-      <section className="bg-white py-20 sm:py-32">
-        <Container>
-          <SectionHeading eyebrow="Our journey" title={<>From New Delhi <span className="text-violet">to the world.</span></>} />
-          <ol className="mt-14 grid gap-5 md:grid-cols-5">
-            {milestones.map((m, i) => (
-              <Reveal key={m.title} delay={i * 0.06}>
-                <li className="relative h-full">
-                  <span className="absolute -left-[7px] top-1 size-3 rounded-full bg-violet md:-top-[7px] md:left-0" />
-                  <span className="text-xs text-violet">{m.year}</span>
-                  <h3 className="mt-1 text-lg font-bold tracking-tight">{m.title}</h3>
-                  <p className="mt-1 text-[15px] leading-relaxed text-ink/60">{m.desc}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
-        </Container>
-      </section>
 
       <CTABand />
     </>
