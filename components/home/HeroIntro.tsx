@@ -91,8 +91,10 @@ function getLayout(W: number, H: number) {
 }
 
 /*
-  Light presets. Two lights, both off screen above the page, plus ambient:
-    key  (s*): a focused, slightly warm stage spot aimed at the logo
+  Light presets. Lights off screen above the page, plus ambient:
+    key  (s*): a pair of narrow stage spots from two angles: one high on the
+               left (warm) picks out the board, its mirror image high on the
+               right (cool) picks out the bow; sAy2 is where the second one aims
     room (l*): a broad overhead light that fills the whole page
   Positions are px; z is the height above the page. Nothing moves between
   presets: the lights only cross-fade, as real house lights do.
@@ -100,19 +102,20 @@ function getLayout(W: number, H: number) {
 type LightState = {
   amb: number;
   kd: number; lx: number; ly: number; lz: number; ax: number; ay: number; focus: number;
-  sKd: number; sX: number; sY: number; sZ: number; sAx: number; sAy: number; sF: number;
+  sKd: number; sX: number; sY: number; sZ: number; sAx: number; sAy: number; sAy2: number; sF: number;
 };
 const keyPos = (l: ReturnType<typeof getLayout>) => ({
-  sX: l.mobile ? l.W * 0.1 : -l.W * 0.05, sY: -l.H * 0.25, sZ: l.H * 0.95, sAx: l.center.x, sAy: l.center.y, sF: 55,
+  sX: l.mobile ? l.W * 0.1 : -l.W * 0.05, sY: -l.H * 0.25, sZ: l.H * 0.95, sAx: l.center.x, sAy: l.center.y, sAy2: l.center.y, sF: 55,
 });
 const roomPos = (l: ReturnType<typeof getLayout>, cx = l.W / 2, cy = l.H * 0.4) => ({
   lx: l.W * 0.35 + (cx - l.W / 2) * 0.3, ly: -l.H * 0.35 + (cy - l.H * 0.4) * 0.1, lz: l.H * 1.2,
   ax: l.W * 0.5 + (cx - l.W / 2) * 0.25, ay: l.H * 0.6, focus: 1,
 });
-// the dark room before the shot: house lights off, one dim lamp over the bow and the board
+// the dark room before the shot: house lights off, two spots cross on the bow and the board
 const darkLight = (l: ReturnType<typeof getLayout>): LightState => ({
-  amb: 0.02, kd: 0, sKd: 0.72, ...roomPos(l),
-  sX: l.W / 2, sY: -l.H * 0.12, sZ: l.H * 1.15, sAx: l.W / 2, sAy: (l.board.y + l.bow.y) / 2 + l.H * 0.04, sF: 30,
+  amb: 0.01, kd: 0, sKd: 1.3, ...roomPos(l),
+  sX: l.mobile ? -l.W * 0.15 : l.W * 0.17, sY: -l.H * 0.22, sZ: l.H * (l.mobile ? 0.8 : 0.85),
+  sAx: l.W / 2, sAy: l.board.y + 6 * l.s, sAy2: l.bow.y + 10 * l.s, sF: 5,
 });
 // house lights up
 const roomLight = (l: ReturnType<typeof getLayout>, cx?: number, cy?: number): LightState =>
@@ -186,6 +189,8 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
   const svg = useRef<SVGSVGElement>(null);
   const keySpot = useRef<SVGFESpotLightElement>(null);
   const keyDiffuse = useRef<SVGFEDiffuseLightingElement>(null);
+  const key2Spot = useRef<SVGFESpotLightElement>(null);
+  const key2Diffuse = useRef<SVGFEDiffuseLightingElement>(null);
   const roomSpot = useRef<SVGFESpotLightElement>(null);
   const roomDiffuse = useRef<SVGFEDiffuseLightingElement>(null);
   const flood = useRef<SVGFEFloodElement>(null);
@@ -196,7 +201,8 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
     const apply = () => {
       raf = 0;
       const ks = keySpot.current, kd = keyDiffuse.current, rs = roomSpot.current, rd = roomDiffuse.current, f = flood.current, el = svg.current;
-      if (!ks || !kd || !rs || !rd || !f || !el) return;
+      const ks2 = key2Spot.current, kd2 = key2Diffuse.current;
+      if (!ks || !kd || !ks2 || !kd2 || !rs || !rd || !f || !el) return;
       const off = v("amb") >= 0.999 && v("kd") <= 0.001 && v("sKd") <= 0.001;
       el.style.display = off ? "none" : "block";
       if (off) return;
@@ -204,6 +210,10 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
       set(ks, "x", v("sX")); set(ks, "y", v("sY")); set(ks, "z", v("sZ"));
       set(ks, "pointsAtX", v("sAx")); set(ks, "pointsAtY", v("sAy")); set(ks, "specularExponent", v("sF"), 2);
       set(kd, "diffuseConstant", Math.max(v("sKd"), 0), 3);
+      // the second spot is the first one's mirror image
+      set(ks2, "x", W - v("sX")); set(ks2, "y", v("sY")); set(ks2, "z", v("sZ"));
+      set(ks2, "pointsAtX", W - v("sAx")); set(ks2, "pointsAtY", v("sAy2")); set(ks2, "specularExponent", v("sF"), 2);
+      set(kd2, "diffuseConstant", Math.max(v("sKd"), 0), 3);
       set(rs, "x", v("lx")); set(rs, "y", v("ly")); set(rs, "z", v("lz"));
       set(rs, "pointsAtX", v("ax")); set(rs, "pointsAtY", v("ay")); set(rs, "specularExponent", v("focus"), 2);
       set(rd, "diffuseConstant", Math.max(v("kd"), 0), 3);
@@ -213,7 +223,7 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
     apply();
     const subs = Object.values(light).map((m) => m.on("change", schedule));
     return () => { subs.forEach((u) => u()); if (raf) cancelAnimationFrame(raf); };
-  }, [light]);
+  }, [light, W]);
 
   const w = Math.ceil(W / res), h = Math.ceil(H / res);
   return (
@@ -227,10 +237,14 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
       style={{ transform: `scale(${res})`, transformOrigin: "0 0", willChange: "transform", mixBlendMode: "multiply", display: "none" }}
     >
       <filter id={id} filterUnits="userSpaceOnUse" x="0" y="0" width={w * res} height={h * res} colorInterpolationFilters="sRGB">
-        {/* key light: warm stage spot with a soft-edged pool */}
-        <feDiffuseLighting ref={keyDiffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#FFF3E6" result="key">
-          <feSpotLight ref={keySpot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="28" />
+        {/* key lights: two stage spots, warm from the left, cool from the right */}
+        <feDiffuseLighting ref={keyDiffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#FFF5EA" result="keyA">
+          <feSpotLight ref={keySpot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="11" />
         </feDiffuseLighting>
+        <feDiffuseLighting ref={key2Diffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#EEF2FF" result="keyB">
+          <feSpotLight ref={key2Spot} x="0" y="0" z="800" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="55" limitingConeAngle="11" />
+        </feDiffuseLighting>
+        <feComposite in="keyA" in2="keyB" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="key" />
         {/* room light: broad and neutral */}
         <feDiffuseLighting ref={roomDiffuse} in="SourceAlpha" surfaceScale="0" diffuseConstant="0" lightingColor="#FFFFFF" result="room">
           <feSpotLight ref={roomSpot} x="0" y="0" z="1000" pointsAtX="0" pointsAtY="0" pointsAtZ="0" specularExponent="1" />
@@ -242,6 +256,59 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
       {/* white, so that if a browser can't run the filter nothing gets darker */}
       <rect width={w * res} height={h * res} fill="#FFFFFF" filter={`url(#${id})`} />
     </svg>
+  );
+}
+
+/**
+ * The two spot beams, seen through a little haze in the dark room: a faint
+ * shaft from each lamp down to the pool it lights. They fade with the spots.
+ */
+function SpotBeams({ W, H, light, sKd }: { W: number; H: number; light: LightState; sKd: MV }) {
+  const id = `beam-${useId().replace(/:/g, "")}`;
+  const opacity = useTransform(sKd, (k) => Math.min(Math.max(k / 1.3, 0), 1));
+  const beam = (sx: number, ax: number, ay: number) => {
+    const sy = light.sY;
+    const dx = ax - sx, dy = ay - sy, len = Math.hypot(dx, dy);
+    const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+    // narrow at the lamp, as wide as the pool where it lands
+    const r0 = 10, r1 = Math.hypot(len, light.sZ) * Math.tan((11 * Math.PI) / 180) * 0.9;
+    const ex = sx + ux * len, ey = sy + uy * len;
+    return {
+      points: [
+        [sx + nx * r0, sy + ny * r0], [ex + nx * r1, ey + ny * r1],
+        [ex - nx * r1, ey - ny * r1], [sx - nx * r0, sy - ny * r0],
+      ].map((q) => q.map((n) => n.toFixed(1)).join(",")).join(" "),
+      x1: sx, y1: sy, x2: ex, y2: ey,
+    };
+  };
+  const a = beam(light.sX, light.sAx, light.sAy), b = beam(W - light.sX, W - light.sAx, light.sAy2);
+  return (
+    <motion.svg
+      aria-hidden
+      className="pointer-events-none fixed left-0 top-0 z-[61]"
+      width={W} height={H} viewBox={`0 0 ${W} ${H}`}
+      style={{ opacity, mixBlendMode: "screen", willChange: "opacity" }}
+    >
+      <defs>
+        {[["a", a, "#FFF5EA"], ["b", b, "#EEF2FF"]].map(([k, g, c]) => {
+          const q = g as typeof a;
+          return (
+            <linearGradient key={k as string} id={`${id}-${k}`} gradientUnits="userSpaceOnUse" x1={q.x1} y1={q.y1} x2={q.x2} y2={q.y2}>
+              <stop offset="0" stopColor={c as string} stopOpacity="0.16" />
+              <stop offset="0.7" stopColor={c as string} stopOpacity="0.06" />
+              <stop offset="1" stopColor={c as string} stopOpacity="0.02" />
+            </linearGradient>
+          );
+        })}
+        <filter id={`${id}-blur`} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="16" />
+        </filter>
+      </defs>
+      <g filter={`url(#${id}-blur)`}>
+        <polygon points={a.points} fill={`url(#${id}-a)`} />
+        <polygon points={b.points} fill={`url(#${id}-b)`} />
+      </g>
+    </motion.svg>
   );
 }
 
@@ -275,6 +342,7 @@ export default function HeroIntro() {
   const controls = useRef<AnimationPlaybackControls[]>([]);
   const released = useRef(false);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
+  const pullFollow = useRef<AnimationPlaybackControls | null>(null);
   const L_ref = useRef<Layout | null>(null);
   const phaseRef = useRef<Phase>("init");
   useEffect(() => { phaseRef.current = phase; }, [phase]);
@@ -310,6 +378,7 @@ export default function HeroIntro() {
   const sZ = useMotionValue(800);
   const sAx = useMotionValue(0);
   const sAy = useMotionValue(0);
+  const sAy2 = useMotionValue(0);
   const sF = useMotionValue(55);
   const glint = useMotionValue(-1.4);
   const shine = useMotionValue(0.55);
@@ -327,7 +396,7 @@ export default function HeroIntro() {
     return `${dx.toFixed(1)}px ${dy.toFixed(1)}px ${(d * 0.26).toFixed(1)}px -${(d * 0.06).toFixed(1)}px rgb(11 11 15 / ${o.toFixed(2)})`;
   });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const LIGHT = useMemo(() => ({ amb, kd, lx, ly, lz, ax, ay, focus, sKd, sX, sY, sZ, sAx, sAy, sF }), []);
+  const LIGHT = useMemo(() => ({ amb, kd, lx, ly, lz, ax, ay, focus, sKd, sX, sY, sZ, sAx, sAy, sAy2, sF }), []);
   const setLight = useCallback((t: LightState) => {
     (Object.keys(t) as (keyof LightState)[]).forEach((key) => LIGHT[key].set(t[key]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -367,7 +436,7 @@ export default function HeroIntro() {
     setDragging(false);
     const to = (mv: MotionValue<number>, v: number, o: { duration?: number } = {}) => {
       if (instant) mv.set(v);
-      else animate(mv, v, { duration: 1.1, ease: EASE_OUT, ...o });
+      else if (Math.abs(mv.get() - v) > 0.5 || mv.isAnimating()) animate(mv, v, { duration: 1.1, ease: EASE_OUT, ...o });
     };
     to(shooterOpacity, 0, { duration: 0.4 });
     to(emAppear, 1, { duration: 0.4 });
@@ -386,39 +455,48 @@ export default function HeroIntro() {
     window.dispatchEvent(new Event("sociops:intro-done"));
   }, [emAppear, emD, emScale, emX, emY, morph, quiver, setLight, shine, shooterOpacity, stopAll, stuck, tweenLight]);
 
-  // after the hit: glide to centre while becoming the logo, light it, burst the work out
+  // after the hit, one continuous move: the lights come up, the board turns into
+  // the logo where it hangs, then rises and settles into place as the work
+  // glides out from behind it. Every step overlaps the next, so nothing stops.
   const afterHit = useCallback(async (id: number) => {
     const lay = L_ref.current!;
     const ok = () => run.current === id;
+    const t0 = performance.now();
+    const at = async (sec: number) => { const w = t0 + sec * 1000 - performance.now(); if (w > 0) await sleep(w); return ok(); };
     setPhase("hit");
-    // the hit switches the lights on: a quick strike, one soft flicker, then full
+    // the hit switches the lights on: the spots snap off, the house lights strike, one soft flicker, then full
     const room = roomLight(lay);
-    track(animate(amb, [amb.get(), room.amb * 0.8, room.amb * 0.55, room.amb], { duration: 0.9, times: [0, 0.12, 0.24, 1], ease: "easeOut" }));
-    track(animate(kd, [kd.get(), room.kd * 0.8, room.kd * 0.55, room.kd], { duration: 0.9, times: [0, 0.12, 0.24, 1], ease: "easeOut" }));
-    track(animate(sKd, 0, { duration: 0.35, ease: "easeOut" }));
-    track(animate(emScale, [1, 0.95, 1.02, 1], { duration: 0.6, ease: "easeOut" }));
-    track(animate(quiver, [0, -4.5, 3.5, -2, 1.2, -0.5, 0], { duration: 0.9, ease: "easeOut" }));
-    await sleep(800); if (!ok()) return;
+    track(animate(sKd, 0, { duration: 0.3, ease: "easeOut" }));
+    track(animate(amb, [amb.get(), room.amb * 0.82, room.amb * 0.62, room.amb], { duration: 1, times: [0, 0.14, 0.26, 1], ease: ["easeOut", "easeInOut", EASE_OUT] }));
+    track(animate(kd, [kd.get(), room.kd * 0.82, room.kd * 0.62, room.kd], { duration: 1, times: [0, 0.14, 0.26, 1], ease: ["easeOut", "easeInOut", EASE_OUT] }));
+    track(animate(emScale, [1, 0.96, 1.015, 1], { duration: 0.7, times: [0, 0.2, 0.55, 1], ease: "easeOut" }));
+    track(animate(quiver, [0, -4.5, 3.5, -2, 1.2, -0.5, 0], { duration: 1, ease: "easeOut" }));
+    // the bow sinks away
+    track(animate(shooterOpacity, 0, { duration: 0.9, delay: 0.3, ease: EASE_IN_OUT }));
+    track(animate(shooterDrop, 90, { duration: 1.1, delay: 0.3, ease: EASE_IN_OUT }));
 
-    // the bow sinks away while the board glides to the middle and becomes the logo
+    if (!(await at(0.4))) return;
     setPhase("center");
-    track(animate(shooterOpacity, 0, { duration: 0.8, ease: EASE_IN_OUT }));
-    track(animate(shooterDrop, 80, { duration: 1, ease: EASE_IN_OUT }));
-    track(animate(emX, lay.center.x, { duration: 1.5, ease: EASE_IN_OUT }));
-    track(animate(emY, lay.center.y, { duration: 1.5, ease: EASE_IN_OUT }));
-    track(animate(emD, lay.logoBig, { duration: 1.5, ease: EASE_IN_OUT }));
-    await track(animate(morph, 1, { duration: 1.35, delay: 0.15, ease: EASE_IN_OUT })); if (!ok()) return;
+    // the board becomes the logo where it is, swelling a touch as it turns
+    const d0 = emD.get(), d1 = lay.logoFinal.d;
+    track(animate(morph, 1, { duration: 1.4, ease: EASE_IN_OUT }));
+    track(animate(emD, [d0, d0 * 1.08, d1], { duration: 2.3, times: [0, 0.4, 1], ease: [EASE_IN_OUT, EASE_IN_OUT] }));
+    // then floats up into its place at the top
+    track(animate(emX, lay.logoFinal.x, { duration: 1.8, delay: 0.5, ease: EASE_IN_OUT }));
+    track(animate(emY, lay.logoFinal.y, { duration: 1.8, delay: 0.5, ease: EASE_IN_OUT }));
 
+    if (!(await at(1.3))) return;
     // the purple metal catches the light
     setPhase("logo");
     track(animate(shine, 1, { duration: 0.6 }));
     glint.set(-1.4);
-    track(animate(glint, 1.4, { duration: 1.1, ease: EASE_IN_OUT }));
-    await sleep(700); if (!ok()) return;
+    track(animate(glint, 1.4, { duration: 1.2, ease: EASE_IN_OUT }));
 
-    // the work glides out from behind the logo
+    if (!(await at(1.55))) return;
+    // the work glides out from behind the rising logo
     setPhase("burst");
-    await sleep(1300); if (!ok()) return;
+
+    if (!(await at(2.75))) return;
     finish();
   }, [amb, emD, emScale, emX, emY, finish, glint, kd, morph, quiver, sKd, shine, shooterDrop, shooterOpacity, track]);
 
@@ -432,7 +510,7 @@ export default function HeroIntro() {
     setPhase("fly");
     const distance = Math.hypot(lay.board.x - lay.bow.x, lay.board.y - lay.bow.y) / lay.s;
     track(animate(pull, 0, { type: "spring", stiffness: 600, damping: 16 }));
-    await track(animate(arrowX, distance - ARROW - 2, { duration: 0.42, ease: [0.4, 0, 0.85, 0.6] }));
+    await track(animate(arrowX, distance - ARROW - 2, { duration: 0.46, ease: [0.3, 0.1, 0.7, 0.75] }));
     if (run.current !== id) return;
     flyOpacity.set(0);
     stuck.set(1);
@@ -564,11 +642,13 @@ export default function HeroIntro() {
     const any = Math.hypot(e.clientX - dragStart.current.x, e.clientY - dragStart.current.y);
     // a little resistance as the bow nears full draw
     const raw = Math.max(0, Math.max(d, any * 0.6) * 0.9);
-    pull.set(MAX_PULL * Math.tanh(raw / 80));
+    pullFollow.current?.stop();
+    pullFollow.current = animate(pull, MAX_PULL * Math.tanh(raw / 80), { type: "spring", stiffness: 900, damping: 60, mass: 0.5 });
   };
   const onUp = () => {
     if (!dragStart.current) return;
     dragStart.current = null;
+    pullFollow.current?.stop();
     if (pull.get() > 22) release();
     else {
       // not drawn far enough: the string eases back
@@ -624,9 +704,10 @@ export default function HeroIntro() {
 
           {/* ── Room lights: dark until the arrow hits ─────────────────── */}
           <PageLight W={size!.W} H={size!.H} res={L.mobile ? 3 : 4} light={LIGHT} />
+          {!done && <SpotBeams W={size!.W} H={size!.H} light={darkLight(L)} sKd={sKd} />}
 
           {/* impact ring */}
-          {phase === "hit" && (
+          {(phase === "hit" || phase === "center") && (
             <motion.div
               className="pointer-events-none absolute z-20 rounded-full border-2 border-violet"
               style={{ left: L.board.x, top: L.board.y, width: BOARD_R * 2 * L.s, height: BOARD_R * 2 * L.s, marginLeft: -BOARD_R * L.s, marginTop: -BOARD_R * L.s }}
@@ -658,9 +739,9 @@ export default function HeroIntro() {
                 <motion.div
                   key={`${card.name}-${i}`}
                   className="absolute left-0 top-0 z-10 hover:z-[12]"
-                  initial={{ x: L.center.x, y: L.center.y, scale: 0.5, opacity: 0, rotate: 0 }}
+                  initial={{ x: emX.get(), y: emY.get(), scale: 0.45, opacity: 0, rotate: 0 }}
                   animate={{ x: W / 2 + spot.x * W, y: H / 2 + spot.y * H, scale: cardScale, opacity: [0, 0, 1], rotate: spot.r }}
-                  transition={{ duration: 1.7, ease: [0.16, 1, 0.3, 1], delay: 0.05 + i * 0.08, opacity: { duration: 1, times: [0, 0.3, 1], delay: 0.05 + i * 0.08, ease: "easeOut" } }}
+                  transition={{ duration: 1.9, ease: [0.22, 1, 0.36, 1], delay: i * 0.07, opacity: { duration: 1.1, times: [0, 0.25, 1], delay: i * 0.07, ease: "easeOut" } }}
                 >
                   <Link
                     href="/portfolio"
@@ -709,7 +790,7 @@ export default function HeroIntro() {
                       className={`block ${li ? "text-violet" : ""}`}
                       initial={{ y: "110%" }}
                       animate={{ y: 0 }}
-                      transition={{ delay: 0.25 + li * 0.14, duration: 1.2, ease: EASE_OUT }}
+                      transition={{ delay: 0.05 + li * 0.12, duration: 1.3, ease: EASE_OUT }}
                     >
                       {line}
                     </motion.span>
@@ -717,13 +798,13 @@ export default function HeroIntro() {
                 ))}
               </h1>
               <motion.p
-                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.9, ease: EASE_OUT }}
+                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 1.1, ease: EASE_OUT }}
                 className="mt-4 max-w-lg text-base leading-relaxed text-ink/60 sm:text-lg"
               >
                 Social media, performance ads, content and websites, planned and run by one team to bring you customers, not just likes.
               </motion.p>
               <motion.div
-                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.9, ease: EASE_OUT }}
+                initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 1.1, ease: EASE_OUT }}
                 className="mt-7 flex w-full flex-row justify-center gap-2.5 sm:w-auto sm:gap-3"
               >
                 <Link href="/contact" className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap metal-violet px-5 py-4 text-sm font-medium text-white shadow-[0_12px_28px_-10px_rgba(106,47,216,0.7)] transition duration-500 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-12px_rgba(106,47,216,0.8)] sm:flex-none sm:px-8 sm:text-[15px]">
