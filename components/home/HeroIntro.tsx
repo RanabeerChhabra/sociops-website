@@ -4,16 +4,17 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import Image from "next/image";
 import Link from "next/link";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "framer-motion";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowRight, RotateCcw } from "lucide-react";
 import Emblem from "@/components/home/Emblem";
 
 /*
   Intro sequence
-  aim    → blank page, bow at the bottom, dartboard above. Pull down to draw (or it auto-draws)
+  aim    → a dark room: one dim lamp over the bow and the dartboard. The
+           visitor pulls the arrow down and lets go (Space / Enter also shoots)
   fly    → string snaps, arrow flies up into the bullseye
-  hit    → impact: board jolts, arrow quivers, purple ring pulses
+  hit    → impact: the lights come on, board jolts, arrow quivers
   center → bow leaves; the board glides to the middle and morphs into the logo
-  logo   → a spotlight clicks on and the purple metal catches it
+  logo   → the purple metal catches the light
   burst  → past work flies out from behind the logo
   done   → logo moves up, headline + CTAs appear, navigation fades in
 */
@@ -108,8 +109,11 @@ const roomPos = (l: ReturnType<typeof getLayout>, cx = l.W / 2, cy = l.H * 0.4) 
   lx: l.W * 0.35 + (cx - l.W / 2) * 0.3, ly: -l.H * 0.35 + (cy - l.H * 0.4) * 0.1, lz: l.H * 1.2,
   ax: l.W * 0.5 + (cx - l.W / 2) * 0.25, ay: l.H * 0.6, focus: 1,
 });
-// house lights down, key light on the logo
-const stageLight = (l: ReturnType<typeof getLayout>): LightState => ({ amb: 0.05, kd: 0, sKd: 1.75, ...keyPos(l), ...roomPos(l) });
+// the dark room before the shot: house lights off, one dim lamp over the bow and the board
+const darkLight = (l: ReturnType<typeof getLayout>): LightState => ({
+  amb: 0.02, kd: 0, sKd: 0.72, ...roomPos(l),
+  sX: l.W / 2, sY: -l.H * 0.12, sZ: l.H * 1.15, sAx: l.W / 2, sAy: (l.board.y + l.bow.y) / 2 + l.H * 0.04, sF: 30,
+});
 // house lights up
 const roomLight = (l: ReturnType<typeof getLayout>, cx?: number, cy?: number): LightState =>
   ({ amb: 0.75, kd: 0.32, sKd: 0, ...keyPos(l), ...roomPos(l, cx, cy) });
@@ -122,8 +126,8 @@ function ArrowSvg() {
   return (
     <svg width={ARROW} height="26" viewBox={`0 -13 ${ARROW} 26`} className="block overflow-visible">
       {/* fletching */}
-      <path d="M2 0 L-10 -8 L14 -8 L26 0 L14 8 L-10 8 Z" fill="#6A2FD8" />
-      <path d="M2 0 L26 0" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.5" />
+      <path d="M2 0 L-10 -8 L14 -8 L26 0 Z" fill="#9A73F5" />
+      <path d="M2 0 L26 0 L14 8 L-10 8 Z" fill="#4A1A9E" />
       {/* shaft */}
       <path d={`M0 0 L${ARROW - 14} 0`} stroke="#0B0B0F" strokeWidth="3" strokeLinecap="round" />
       {/* head */}
@@ -135,8 +139,8 @@ function ArrowSvg() {
 function HeroCard({ card }: { card: Card }) {
   if (card.kind === "web") {
     return (
-      <div className="w-[230px] overflow-hidden rounded-sm bg-white ring-1 ring-ink/8">
-        <div className="flex items-center gap-1.5 border-b border-ink/8 px-3 py-2">
+      <div className="w-[230px] overflow-hidden rounded-sm bg-white">
+        <div className="flex items-center gap-1.5 bg-mist px-3 py-2">
           <span className="size-2 rounded-full bg-ink/15" />
           <span className="size-2 rounded-full bg-ink/15" />
           <span className="size-2 rounded-full bg-ink/15" />
@@ -153,7 +157,7 @@ function HeroCard({ card }: { card: Card }) {
     );
   }
   return (
-    <div className="w-[150px] rounded-sm bg-white p-1.5 ring-1 ring-ink/8 max-md:w-[96px] max-md:p-1">
+    <div className="w-[150px] rounded-sm bg-white p-1.5 max-md:w-[96px] max-md:p-1">
       <div className="relative aspect-[9/16] overflow-hidden rounded-[2px] bg-ink">
         <Image src={`/posters/${card.poster}.jpg`} alt={`${card.name} reel`} fill sizes="160px" className="object-cover" />
       </div>
@@ -256,8 +260,8 @@ function LitShadow({ x, y, lx, ly, lz, lift = 30, children }: {
 
 /* ── Main component ───────────────────────────────────────────────────── */
 
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
-const EASE_IN_OUT: [number, number, number, number] = [0.65, 0, 0.35, 1];
+const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const EASE_IN_OUT: [number, number, number, number] = [0.45, 0, 0.2, 1];
 
 type Layout = ReturnType<typeof getLayout>;
 
@@ -271,7 +275,6 @@ export default function HeroIntro() {
   const controls = useRef<AnimationPlaybackControls[]>([]);
   const released = useRef(false);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
-  const autoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const L_ref = useRef<Layout | null>(null);
   const phaseRef = useRef<Phase>("init");
   useEffect(() => { phaseRef.current = phase; }, [phase]);
@@ -355,7 +358,6 @@ export default function HeroIntro() {
     run.current++;
     controls.current.forEach((c) => c.stop());
     controls.current = [];
-    if (autoTimer.current) clearTimeout(autoTimer.current);
   }, []);
 
   const finish = useCallback((instant = false) => {
@@ -389,63 +391,58 @@ export default function HeroIntro() {
     const lay = L_ref.current!;
     const ok = () => run.current === id;
     setPhase("hit");
-    track(animate(emScale, [1, 0.94, 1.025, 1], { duration: 0.5, ease: "easeOut" }));
-    track(animate(quiver, [0, -5, 4, -2.5, 1.5, -0.6, 0], { duration: 0.7, ease: "easeOut" }));
-    await sleep(650); if (!ok()) return;
+    // the hit switches the lights on: a quick strike, one soft flicker, then full
+    const room = roomLight(lay);
+    track(animate(amb, [amb.get(), room.amb * 0.8, room.amb * 0.55, room.amb], { duration: 0.9, times: [0, 0.12, 0.24, 1], ease: "easeOut" }));
+    track(animate(kd, [kd.get(), room.kd * 0.8, room.kd * 0.55, room.kd], { duration: 0.9, times: [0, 0.12, 0.24, 1], ease: "easeOut" }));
+    track(animate(sKd, 0, { duration: 0.35, ease: "easeOut" }));
+    track(animate(emScale, [1, 0.95, 1.02, 1], { duration: 0.6, ease: "easeOut" }));
+    track(animate(quiver, [0, -4.5, 3.5, -2, 1.2, -0.5, 0], { duration: 0.9, ease: "easeOut" }));
+    await sleep(800); if (!ok()) return;
 
+    // the bow sinks away while the board glides to the middle and becomes the logo
     setPhase("center");
-    track(animate(shooterOpacity, 0, { duration: 0.5, ease: "easeOut" }));
-    track(animate(shooterDrop, 60, { duration: 0.6, ease: EASE_IN_OUT }));
-    // house lights go down
-    track(animate(amb, 0.05, { duration: 1.1, ease: EASE_IN_OUT }));
-    track(animate(kd, 0, { duration: 1.1, ease: EASE_IN_OUT }));
-    track(animate(emX, lay.center.x, { duration: 1.25, ease: EASE_IN_OUT }));
-    track(animate(emY, lay.center.y, { duration: 1.25, ease: EASE_IN_OUT }));
-    track(animate(emD, lay.logoBig, { duration: 1.25, ease: EASE_IN_OUT }));
-    await track(animate(morph, 1, { duration: 1.1, delay: 0.15, ease: EASE_IN_OUT })); if (!ok()) return;
+    track(animate(shooterOpacity, 0, { duration: 0.8, ease: EASE_IN_OUT }));
+    track(animate(shooterDrop, 80, { duration: 1, ease: EASE_IN_OUT }));
+    track(animate(emX, lay.center.x, { duration: 1.5, ease: EASE_IN_OUT }));
+    track(animate(emY, lay.center.y, { duration: 1.5, ease: EASE_IN_OUT }));
+    track(animate(emD, lay.logoBig, { duration: 1.5, ease: EASE_IN_OUT }));
+    await track(animate(morph, 1, { duration: 1.35, delay: 0.15, ease: EASE_IN_OUT })); if (!ok()) return;
 
-    // click: the spotlight comes on and the metal catches it
+    // the purple metal catches the light
     setPhase("logo");
-    const stage = stageLight(lay);
-    setLight({ ...stage, amb: amb.get(), kd: kd.get(), sKd: 0 });
-    // a tungsten lamp striking: quick flicker, then a short warm-up to full
-    track(animate(sKd, [0, 1.2, 0.35, 1.0, 0.8, 1.75], { duration: 0.9, times: [0, 0.08, 0.18, 0.32, 0.45, 1], ease: "easeOut" }));
     track(animate(shine, 1, { duration: 0.6 }));
-    await sleep(500); if (!ok()) return;
     glint.set(-1.4);
-    track(animate(glint, 1.4, { duration: 1, ease: EASE_IN_OUT }));
-    await sleep(1150); if (!ok()) return;
+    track(animate(glint, 1.4, { duration: 1.1, ease: EASE_IN_OUT }));
+    await sleep(700); if (!ok()) return;
 
-    // the work glides out from behind the logo as the house lights come up
+    // the work glides out from behind the logo
     setPhase("burst");
-    // house lights fade up across the whole page; the key light fades out a beat later
-    track(animate(amb, 0.75, { duration: 1.8, ease: EASE_IN_OUT }));
-    track(animate(kd, 0.32, { duration: 1.8, ease: EASE_IN_OUT }));
-    track(animate(sKd, 0, { duration: 1.6, delay: 0.5, ease: EASE_IN_OUT }));
-    await sleep(1500); if (!ok()) return;
+    await sleep(1300); if (!ok()) return;
     finish();
-  }, [amb, emD, emScale, emX, emY, finish, glint, kd, morph, quiver, sKd, setLight, shine, shooterDrop, shooterOpacity, track]);
+  }, [amb, emD, emScale, emX, emY, finish, glint, kd, morph, quiver, sKd, shine, shooterDrop, shooterOpacity, track]);
 
   const release = useCallback(async () => {
     if (released.current) return;
     const lay = L_ref.current; if (!lay) return;
     const id = run.current;
     released.current = true;
-    if (autoTimer.current) clearTimeout(autoTimer.current);
+    controls.current.forEach((c) => c.stop());
     setDragging(false);
     setPhase("fly");
     const distance = Math.hypot(lay.board.x - lay.bow.x, lay.board.y - lay.bow.y) / lay.s;
-    track(animate(pull, 0, { type: "spring", stiffness: 700, damping: 14 }));
-    await track(animate(arrowX, distance - ARROW - 2, { duration: 0.4, ease: [0.5, 0, 0.9, 0.6] }));
+    track(animate(pull, 0, { type: "spring", stiffness: 600, damping: 16 }));
+    await track(animate(arrowX, distance - ARROW - 2, { duration: 0.42, ease: [0.4, 0, 0.85, 0.6] }));
     if (run.current !== id) return;
     flyOpacity.set(0);
     stuck.set(1);
     afterHit(id);
   }, [afterHit, arrowX, flyOpacity, pull, stuck, track]);
 
+  // keyboard shot (Space / Enter): draw smoothly, hold a beat, let go
   const autoDraw = useCallback(async () => {
     const id = run.current;
-    await track(animate(pull, MAX_PULL, { duration: 1.1, ease: EASE_IN_OUT }));
+    await track(animate(pull, MAX_PULL, { duration: 1.2, ease: EASE_IN_OUT }));
     if (run.current !== id) return;
     await sleep(220);
     if (run.current !== id) return;
@@ -459,18 +456,20 @@ export default function HeroIntro() {
     pull.set(0); arrowX.set(NOCK); flyOpacity.set(1);
     quiver.set(0); stuck.set(0); morph.set(0);
     emX.set(lay.board.x); emY.set(lay.board.y); emD.set(BOARD_R * 2 * lay.s);
-    setLight(roomLight(lay)); glint.set(-1.4); shine.set(0.55);
-    shooterOpacity.set(0); shooterDrop.set(70); emAppear.set(0); emScale.set(0.9);
-    track(animate(shooterOpacity, 1, { duration: 0.9, ease: EASE_OUT }));
-    track(animate(shooterDrop, 0, { duration: 1.1, ease: EASE_OUT }));
-    track(animate(emAppear, 1, { duration: 0.9, delay: 0.25, ease: EASE_OUT }));
-    track(animate(emScale, 1, { duration: 1.1, delay: 0.25, ease: EASE_OUT }));
+    // the room starts dark; the lamp over the bow warms up
+    const dark = darkLight(lay);
+    setLight({ ...dark, sKd: 0 }); glint.set(-1.4); shine.set(0.55);
+    track(animate(sKd, dark.sKd, { duration: 1.6, ease: EASE_IN_OUT }));
+    shooterOpacity.set(0); shooterDrop.set(70); emAppear.set(0); emScale.set(0.92);
+    track(animate(shooterOpacity, 1, { duration: 1.2, delay: 0.3, ease: EASE_OUT }));
+    track(animate(shooterDrop, 0, { duration: 1.4, delay: 0.3, ease: EASE_OUT }));
+    track(animate(emAppear, 1, { duration: 1.2, delay: 0.5, ease: EASE_OUT }));
+    track(animate(emScale, 1, { duration: 1.4, delay: 0.5, ease: EASE_OUT }));
     setPhase("aim");
     document.documentElement.style.overflow = "hidden";
     window.scrollTo({ top: 0 });
     window.dispatchEvent(new Event("sociops:intro-start"));
-    autoTimer.current = setTimeout(() => { if (!dragStart.current) autoDraw(); }, 1900);
-  }, [arrowX, autoDraw, emAppear, emD, emScale, emX, emY, flyOpacity, glint, morph, pull, quiver, setLight, shine, shooterDrop, shooterOpacity, stopAll, stuck, track]);
+  }, [arrowX, emAppear, emD, emScale, emX, emY, flyOpacity, glint, morph, pull, quiver, sKd, setLight, shine, shooterDrop, shooterOpacity, stopAll, stuck, track]);
 
   // measure, then decide whether to play; keep the emblem in place on resize
   useEffect(() => {
@@ -493,27 +492,47 @@ export default function HeroIntro() {
         setLight(roomLight(lay));
       } else if (phaseRef.current === "aim") {
         emX.set(lay.board.x); emY.set(lay.board.y); emD.set(BOARD_R * 2 * lay.s);
+        setLight(darkLight(lay));
       }
     });
     ro.observe(el);
     return () => {
       ro.disconnect();
       document.documentElement.style.overflow = "";
-      if (autoTimer.current) clearTimeout(autoTimer.current);
     };
   }, [emD, emX, emY, finish, setLight, start]);
 
-  // scrolling or pressing a key during the intro skips it
+  // Space / Enter shoots while aiming; Escape or scrolling skips the intro
   useEffect(() => {
     if (phase === "done" || phase === "init") return;
     const skip = (e: Event) => {
-      if (e instanceof KeyboardEvent && !["Escape", " ", "ArrowDown", "PageDown", "Enter"].includes(e.key)) return;
+      if (e instanceof KeyboardEvent) {
+        if ((e.key === " " || e.key === "Enter") && phase === "aim" && !released.current && !dragStart.current) {
+          e.preventDefault();
+          controls.current.forEach((c) => c.stop());
+          autoDraw();
+          return;
+        }
+        if (!["Escape", "ArrowDown", "PageDown"].includes(e.key)) return;
+      }
       finish();
     };
     window.addEventListener("wheel", skip, { passive: true });
     window.addEventListener("keydown", skip);
     return () => { window.removeEventListener("wheel", skip); window.removeEventListener("keydown", skip); };
-  }, [phase, finish]);
+  }, [phase, finish, autoDraw]);
+
+  // while waiting for the visitor, the arrow twitches back now and then to show it can be pulled
+  useEffect(() => {
+    if (phase !== "aim" || dragging) return;
+    const nudge = () => {
+      if (released.current || dragStart.current) return;
+      track(animate(pull, [0, 20, 0], { duration: 1.6, times: [0, 0.45, 1], ease: EASE_IN_OUT }));
+    };
+    const first = setTimeout(nudge, 2600);
+    const t = setInterval(nudge, 4200);
+    return () => { clearTimeout(first); clearInterval(t); };
+  }, [phase, dragging, pull, track]);
 
   // once settled, the metal catches the light every few seconds
   useEffect(() => {
@@ -527,7 +546,6 @@ export default function HeroIntro() {
   /* pointer: pull down & release */
   const onDown = (e: React.PointerEvent) => {
     if (phase !== "aim" || released.current) return;
-    if (autoTimer.current) clearTimeout(autoTimer.current);
     controls.current.forEach((c) => c.stop());
     shooterOpacity.set(1); shooterDrop.set(0); emAppear.set(1); emScale.set(1);
     dragStart.current = { x: e.clientX, y: e.clientY };
@@ -544,13 +562,19 @@ export default function HeroIntro() {
     if (!dragStart.current || released.current || !L) return;
     const d = e.clientY - dragStart.current.y;
     const any = Math.hypot(e.clientX - dragStart.current.x, e.clientY - dragStart.current.y);
-    pull.set(Math.min(MAX_PULL, Math.max(0, Math.max(d, any * 0.6) * 0.9)));
+    // a little resistance as the bow nears full draw
+    const raw = Math.max(0, Math.max(d, any * 0.6) * 0.9);
+    pull.set(MAX_PULL * Math.tanh(raw / 80));
   };
   const onUp = () => {
     if (!dragStart.current) return;
     dragStart.current = null;
     if (pull.get() > 22) release();
-    else autoDraw();
+    else {
+      // not drawn far enough: the string eases back
+      setDragging(false);
+      track(animate(pull, 0, { type: "spring", stiffness: 260, damping: 22 }));
+    }
   };
 
   const spots = L?.mobile ? MOBILE_SPOTS : DESKTOP_SPOTS;
@@ -572,6 +596,7 @@ export default function HeroIntro() {
       style={{ touchAction: phase === "aim" ? "none" : "auto" }}
       aria-label="Sociops Media introduction"
     >
+      {phase === "init" && <div aria-hidden className="fixed inset-0 z-[60] bg-[#0d0d0f]" />}
       {L && (
         <>
           {/* ── Shooter: bow at the bottom + flying arrow ───────────── */}
@@ -586,7 +611,8 @@ export default function HeroIntro() {
                     <motion.path d={string} stroke="#0B0B0F" strokeWidth="1.6" fill="none" opacity="0.7" />
                     <motion.path d={limb} stroke="#0B0B0F" strokeWidth="8" fill="none" strokeLinecap="round" />
                     <rect x="11" y="-24" width="17" height="48" rx="6" fill="#6A2FD8" />
-                    <rect x="11" y="-24" width="17" height="4" rx="2" fill="#FFFFFF" opacity="0.3" />
+                    <path d="M17 -24 h5 a6 6 0 0 1 6 6 v36 a6 6 0 0 1 -6 6 h-5 Z" fill="#4A1A9E" />
+                    <rect x="13" y="-21" width="3" height="42" rx="1.5" fill="#9A73F5" />
                   </svg>
                   <motion.div className="absolute -top-[13px] left-0" style={{ x: arrowX, opacity: flyOpacity }}>
                     <div className="drop-shadow-[0_8px_8px_rgba(11,11,15,0.25)]"><ArrowSvg /></div>
@@ -596,7 +622,7 @@ export default function HeroIntro() {
             </motion.div>
           )}
 
-          {/* ── House lights + spotlight ─────────────────────────────── */}
+          {/* ── Room lights: dark until the arrow hits ─────────────────── */}
           <PageLight W={size!.W} H={size!.H} res={L.mobile ? 3 : 4} light={LIGHT} />
 
           {/* impact ring */}
@@ -613,13 +639,13 @@ export default function HeroIntro() {
           {/* pull hint */}
           {phase === "aim" && !dragging && (
             <motion.p
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center font-mono text-[11px] uppercase tracking-[0.14em] text-ink/40"
-              style={{ top: L.bow.y + 118 * L.s }}
-              initial={{ opacity: 0, y: 6 }}
+              className="pointer-events-none absolute left-1/2 z-[70] -translate-x-1/2 whitespace-nowrap text-center text-sm font-medium text-white/80"
+              style={{ top: L.bow.y + 128 * L.s }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.9, duration: 0.8, ease: EASE_OUT }}
+              transition={{ delay: 1.6, duration: 1, ease: EASE_OUT }}
             >
-              Pull down &amp; release
+              Pull the arrow down, then let go
             </motion.p>
           )}
 
@@ -634,7 +660,7 @@ export default function HeroIntro() {
                   className="absolute left-0 top-0 z-10 hover:z-[12]"
                   initial={{ x: L.center.x, y: L.center.y, scale: 0.5, opacity: 0, rotate: 0 }}
                   animate={{ x: W / 2 + spot.x * W, y: H / 2 + spot.y * H, scale: cardScale, opacity: [0, 0, 1], rotate: spot.r }}
-                  transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.05 + i * 0.07, opacity: { duration: 0.9, times: [0, 0.3, 1], delay: 0.05 + i * 0.07, ease: "easeOut" } }}
+                  transition={{ duration: 1.7, ease: [0.16, 1, 0.3, 1], delay: 0.05 + i * 0.08, opacity: { duration: 1, times: [0, 0.3, 1], delay: 0.05 + i * 0.08, ease: "easeOut" } }}
                 >
                   <Link
                     href="/portfolio"
@@ -676,21 +702,14 @@ export default function HeroIntro() {
               className="absolute inset-x-0 z-30 mx-auto flex max-w-[980px] flex-col items-center px-5 text-center"
               style={{ top: L.logoFinal.y + L.logoFinal.d / 2 + (L.mobile ? 14 : 22) }}
             >
-              <motion.p
-                initial={{ opacity: 0, letterSpacing: "0.4em" }} animate={{ opacity: 1, letterSpacing: "0.24em" }}
-                transition={{ delay: 0.2, duration: 1.2, ease: EASE_OUT }}
-                className="font-mono text-[11px] font-medium uppercase text-ink sm:text-xs"
-              >
-                Sociops <span className="text-violet">Media</span>
-              </motion.p>
-              <h1 className="mt-3 text-[2.75rem] leading-[0.94] sm:text-7xl lg:text-[5.75rem]">
-                {["Marketing that", "hits the target."].map((line, li) => (
-                  <span key={line} className="block overflow-hidden pb-[0.1em]">
+              <h1 className="text-[2.3rem] leading-[0.98] sm:text-6xl lg:text-[4.75rem]">
+                {["With Sociops, marketing", "isn’t a shot in the dark."].map((line, li) => (
+                  <span key={line} className="block overflow-hidden pb-[0.12em]">
                     <motion.span
                       className={`block ${li ? "text-violet" : ""}`}
                       initial={{ y: "110%" }}
                       animate={{ y: 0 }}
-                      transition={{ delay: 0.3 + li * 0.12, duration: 1, ease: EASE_OUT }}
+                      transition={{ delay: 0.25 + li * 0.14, duration: 1.2, ease: EASE_OUT }}
                     >
                       {line}
                     </motion.span>
@@ -725,7 +744,7 @@ export default function HeroIntro() {
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.8 }}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => finish()}
-              className="absolute right-5 top-5 z-[70] border-b border-current pb-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/50 transition hover:text-ink"
+              className={`absolute right-5 top-5 z-[70] text-sm font-medium transition ${atLeast(phase, "hit") ? "text-ink/50 hover:text-ink" : "text-white/55 hover:text-white"}`}
             >
               Skip intro
             </motion.button>
@@ -734,7 +753,7 @@ export default function HeroIntro() {
             <motion.button
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4, duration: 0.8 }}
               onClick={start}
-              className="absolute bottom-7 left-7 z-40 hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/45 transition hover:text-ink md:inline-flex"
+              className="absolute bottom-7 left-7 z-40 hidden items-center gap-2 text-sm font-medium text-ink/45 transition hover:text-ink md:inline-flex"
             >
               <RotateCcw className="size-3.5" /> Replay
             </motion.button>
@@ -743,12 +762,12 @@ export default function HeroIntro() {
             <motion.a
               href="#what-we-do"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 0.8 }}
-              className="absolute bottom-7 left-1/2 z-40 hidden -translate-x-1/2 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/45 lg:flex"
+              className="absolute bottom-7 left-1/2 z-40 hidden -translate-x-1/2 flex-col items-center gap-1 text-sm font-medium text-ink/45 transition hover:text-ink lg:flex"
             >
-              <span className="relative block h-10 w-px overflow-hidden bg-ink/15">
-                <motion.span className="absolute inset-x-0 top-0 h-4 bg-ink/60" animate={{ y: [-16, 40] }} transition={{ repeat: Infinity, duration: 1.8, ease: EASE_IN_OUT }} />
-              </span>
               Scroll to explore
+              <motion.span animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}>
+                <ArrowDown className="size-4" />
+              </motion.span>
             </motion.a>
           )}
         </>

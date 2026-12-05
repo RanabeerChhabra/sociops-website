@@ -10,6 +10,9 @@
 export const INK = "#0B0B0F";
 export const WHITE = "#FFFFFF";
 export const VIOLET = "#6A2FD8";
+/** purple metal facets: the face toward the light and the face away from it */
+export const VIOLET_LIT = "#9A73F5";
+export const VIOLET_SHADE = "#4A1A9E";
 
 const mix = (a: number, b: number, m: number) => a + (b - a) * m;
 const f = (n: number) => n.toFixed(2);
@@ -51,6 +54,11 @@ export function arrowGeometry(m: number, q = 0) {
     fletch: `M${fl(2, 0)} L${fl(-10, -10)} L${fl(14, -10)} L${fl(26, 0)} L${fl(14, 10)} L${fl(-10, 10)} Z`,
     // arrowhead pointing into the bullseye (only in the logo; in the board it's buried)
     head: `M${P(1, 0)} L${P(15, -5.5)} L${P(12, 0)} L${P(15, 5.5)} Z`,
+    /** head and fletching split along the shaft into two facets, for the metal look */
+    facets: {
+      headA: `M${P(1,0)} L${P(15,-5.5)} L${P(12,0)} Z`, headB: `M${P(1,0)} L${P(12,0)} L${P(15,5.5)} Z`,
+      fletchA: `M${fl(2,0)} L${fl(-10,-10)} L${fl(14,-10)} L${fl(26,0)} Z`, fletchB: `M${fl(2,0)} L${fl(26,0)} L${fl(14,10)} L${fl(-10,10)} Z`,
+    },
     /** a line along the shaft from `from` to `to`, shifted sideways by `side` */
     line: (from: number, to: number, side: number) => `M${P(from, side)} L${P(to, side)}`,
     nx, ny, len,
@@ -73,6 +81,13 @@ export function ringPath(m: number, q: number, rDart: number, wDart: number, rLo
     d: `M${f(cx + Math.cos(s0) * r)} ${f(cy + Math.sin(s0) * r)} A${f(r)} ${f(r)} 0 1 1 ${f(cx + Math.cos(s1) * r)} ${f(cy + Math.sin(s1) * r)}`,
     w,
   };
+}
+
+/** Which side of the arrow faces a light coming FROM `lightDeg`: -1 = facet A, 1 = facet B. */
+export function litSide(m: number, q: number, lightDeg: number) {
+  const g = arrowGeometry(m, q);
+  const r = (lightDeg * Math.PI) / 180;
+  return g.nx * Math.cos(r) + g.ny * Math.sin(r) >= 0 ? 1 : -1;
 }
 
 const sweep = (x1: number, y1: number, vx: number, vy: number, x2: number, y2: number) =>

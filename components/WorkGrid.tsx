@@ -25,7 +25,7 @@ export default function WorkGrid({ featuredOnly = false }: { featuredOnly?: bool
               aria-selected={on}
               onClick={() => setActive(f)}
               className={`shrink-0 rounded-none px-5 py-2.5 text-sm font-semibold transition ${
-                on ? "bg-ink text-white" : "bg-white text-ink/70 ring-1 ring-ink/10 hover:ring-ink/30"
+                on ? "bg-ink text-white" : "bg-mist text-ink/70 hover:bg-ink/10"
               }`}
             >
               {f} <span className={on ? "text-white/50" : "text-ink/35"}>{count}</span>

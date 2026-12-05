@@ -15,11 +15,11 @@ export default function Footer() {
             </p>
             <div className="mt-6 flex gap-2">
               <a href={contact.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram"
-                className="grid size-10 place-items-center rounded-full bg-white/8 text-white/80 ring-1 ring-white/10 transition hover:bg-white/15">
+                className="grid size-10 place-items-center rounded-full bg-white/8 text-white/80 transition hover:bg-white/15">
                 <InstagramIcon />
               </a>
               <a href="https://www.linkedin.com/in/ranabeerchhabra/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
-                className="grid size-10 place-items-center rounded-full bg-white/8 text-white/80 ring-1 ring-white/10 transition hover:bg-white/15">
+                className="grid size-10 place-items-center rounded-full bg-white/8 text-white/80 transition hover:bg-white/15">
                 <LinkedinIcon />
               </a>
             </div>
@@ -53,7 +53,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-3 border-t border-white/10 pt-8 text-xs text-white/40 sm:flex-row sm:justify-between">
+        <div className="mt-16 flex flex-col gap-3 pt-8 text-xs text-white/40 sm:flex-row sm:justify-between">
           <p>© {new Date().getFullYear()} Sociops Media. All rights reserved.</p>
           <p>Made in New Delhi for brands everywhere.</p>
         </div>

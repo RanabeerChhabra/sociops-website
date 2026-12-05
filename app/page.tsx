@@ -16,10 +16,10 @@ export default function Home() {
     <>
       <HeroIntro />
 
-      <section className="border-y border-ink/6 bg-white">
+      <section className="bg-white">
         <Container className="grid grid-cols-2 lg:grid-cols-4">
-          {stats.map((s, i) => (
-            <div key={s.label} className={`px-2 py-8 lg:px-8 ${i % 2 ? "" : "border-r border-ink/6"} ${i === 1 ? "lg:border-r" : ""} ${i < 2 ? "border-b border-ink/6 lg:border-b-0" : ""}`}>
+          {stats.map((s) => (
+            <div key={s.label} className="px-2 py-8 lg:px-8">
               <div className="font-display text-4xl font-semibold tracking-[-0.04em]">{s.value}</div>
               <div className="mt-1 text-sm text-ink/55">{s.label}</div>
             </div>

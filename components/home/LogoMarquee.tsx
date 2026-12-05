@@ -3,7 +3,7 @@ import { clients } from "@/lib/content";
 export default function LogoMarquee() {
   const row = [...clients, ...clients];
   return (
-    <section className="border-b border-ink/8 bg-white py-10">
+    <section className="bg-white py-10">
       <p className="text-center text-xs font-semibold uppercase tracking-[0.18em] text-ink/45">
         Trusted by 50+ brands across India, UAE, UK &amp; US
       </p>

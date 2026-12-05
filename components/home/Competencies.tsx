@@ -17,7 +17,7 @@ export default function Competencies() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">Industries we know deeply</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {industries.map((i) => (
-                  <span key={i} className="rounded-none bg-white px-4 py-2 text-sm font-medium text-ink/75 shadow-card ring-1 ring-ink/6">
+                  <span key={i} className="rounded-none bg-white px-4 py-2 text-sm font-medium text-ink/75 shadow-card">
                     {i}
                   </span>
                 ))}

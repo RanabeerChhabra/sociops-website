@@ -22,7 +22,7 @@ export default function Reels({ title }: { title?: React.ReactNode }) {
       <div className="no-scrollbar mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto bleed-x pb-2 sm:gap-5">
         {reels.map((r) => (
           <figure key={r.src} className="relative w-[58vw] max-w-[260px] shrink-0 snap-start sm:w-[240px]">
-            <div className="aspect-[9/16] overflow-hidden rounded-lg bg-white/5 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
+            <div className="aspect-[9/16] overflow-hidden rounded-lg bg-white/5 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)]">
               <AutoVideo name={r.src} label={r.label} />
             </div>
             <figcaption className="absolute bottom-3 left-3 rounded-none bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-card">

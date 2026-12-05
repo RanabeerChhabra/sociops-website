@@ -17,8 +17,8 @@ function WebsiteMock({ name, link }: { name: string; link?: string }) {
   const isSite = domain && !domain.includes("instagram");
   return (
     <div className="relative flex h-full items-end justify-center overflow-hidden bg-mist px-6 pt-8">
-      <div className="w-full max-w-[92%] translate-y-2 rounded-t-xl bg-white shadow-lift ring-1 ring-ink/6 transition-transform duration-500 group-hover:translate-y-0">
-        <div className="flex items-center gap-1.5 border-b border-ink/8 px-3 py-2.5">
+      <div className="w-full max-w-[92%] translate-y-2 rounded-t-xl bg-white shadow-lift transition-transform duration-500 group-hover:translate-y-0">
+        <div className="flex items-center gap-1.5 bg-mist px-3 py-2.5">
           <span className="size-2 rounded-full bg-ink/15" />
           <span className="size-2 rounded-full bg-ink/15" />
           <span className="size-2 rounded-full bg-ink/15" />
@@ -43,7 +43,7 @@ export default function ProjectCard({ project }: { project: Project }) {
   return (
     <Wrapper
       {...(project.link ? { href: project.link, target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="group flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-card ring-1 ring-ink/6 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+      className="group flex h-full flex-col overflow-hidden rounded-lg bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-ink">
         {project.video ? (

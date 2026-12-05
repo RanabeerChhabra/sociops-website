@@ -36,7 +36,7 @@ export default function ContactPage() {
           <ContactForm />
 
           <aside className="space-y-6">
-            <div className="rounded-lg bg-white p-7 shadow-card ring-1 ring-ink/6">
+            <div className="rounded-lg bg-white p-7 shadow-card">
               <h2 className="font-sans text-lg font-semibold tracking-tight">Prefer to talk directly?</h2>
               <ul className="mt-5 space-y-4">
                 {channels.map((c) => {
@@ -71,7 +71,7 @@ export default function ContactPage() {
               <ol className="mt-5 space-y-4">
                 {processSteps.slice(0, 3).map((p) => (
                   <li key={p.step} className="flex gap-4">
-                    <span className="font-mono text-xs text-violet-light">{p.step}</span>
+                    <span className="text-xs text-violet-light">{p.step}</span>
                     <span>
                       <span className="block font-semibold">{p.title}</span>
                       <span className="block text-sm text-white/65">{p.desc}</span>

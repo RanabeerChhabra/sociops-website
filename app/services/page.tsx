@@ -22,7 +22,7 @@ export default function ServicesPage() {
       >
         <div className="mt-10 flex flex-wrap gap-2">
           {funnel.map((f) => (
-            <a key={f.step} href={`#stage-${f.step}`} className="rounded-none bg-white px-4 py-2 text-sm font-medium text-ink/75 shadow-card ring-1 ring-ink/8 transition hover:text-ink">
+            <a key={f.step} href={`#stage-${f.step}`} className="rounded-none bg-white px-4 py-2 text-sm font-medium text-ink/75 shadow-card transition hover:text-ink">
               {f.step} · {f.name}
             </a>
           ))}
@@ -45,7 +45,7 @@ export default function ServicesPage() {
                 const s = services[key];
                 return (
                   <Reveal key={key}>
-                    <article className="grid gap-8 rounded-lg bg-white p-7 shadow-card ring-1 ring-ink/6 sm:p-10 lg:grid-cols-[1.3fr_1fr_0.8fr] lg:items-center">
+                    <article className="grid gap-8 rounded-lg bg-white p-7 shadow-card sm:p-10 lg:grid-cols-[1.3fr_1fr_0.8fr] lg:items-center">
                       <div>
                         <span className="grid size-12 place-items-center rounded-md bg-violet/10 text-violet">
                           <ServiceIcon name={s.icon} className="size-6" />

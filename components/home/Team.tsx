@@ -16,7 +16,7 @@ export default function Team({ heading = true }: { heading?: boolean }) {
         )}
 
         <Reveal className={heading ? "mt-14" : ""}>
-          <div className="grid overflow-hidden rounded-[2rem] bg-white shadow-lift ring-1 ring-ink/6 lg:grid-cols-[420px_1fr]">
+          <div className="grid overflow-hidden rounded-[2rem] bg-white shadow-lift lg:grid-cols-[420px_1fr]">
             <div className="relative aspect-[4/5] lg:aspect-auto">
               <Image src={founder.photo} alt={founder.name} fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover object-top" />
               <div className="absolute inset-x-4 bottom-4 rounded-md bg-ink/90 p-4 shadow-lift backdrop-blur lg:hidden">
@@ -36,13 +36,13 @@ export default function Team({ heading = true }: { heading?: boolean }) {
               <div className="mt-6 flex gap-2">
                 {founder.links.map((l) => (
                   <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-none px-4 py-2 text-sm font-semibold ring-1 ring-ink/10 transition hover:ring-violet/50">
+                    className="inline-flex items-center gap-2 rounded-none px-4 py-2 text-sm font-semibold bg-mist transition hover:bg-ink hover:text-white">
                     {l.label === "LinkedIn" ? <LinkedinIcon /> : <InstagramIcon />} {l.label}
                   </a>
                 ))}
               </div>
 
-              <div className="mt-10 border-t border-ink/8 pt-8">
+              <div className="mt-10">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">Our in-house team covers</p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {disciplines.map((d) => (

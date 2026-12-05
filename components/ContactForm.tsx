@@ -46,7 +46,7 @@ export default function ContactForm() {
 
   if (sent) {
     return (
-      <div className="flex flex-col items-center rounded-lg bg-white p-10 text-center ring-1 ring-ink/8">
+      <div className="flex flex-col items-center rounded-lg bg-white p-10 text-center">
         <CircleCheck className="size-14 text-violet" />
         <h3 className="mt-5 text-2xl font-bold">Thanks, {form.name.split(" ")[0] || "there"}!</h3>
         <p className="mt-2 max-w-sm text-ink/60">
@@ -58,7 +58,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-lg bg-white p-6 shadow-lift ring-1 ring-ink/6 sm:p-10">
+    <form onSubmit={submit} className="rounded-lg bg-white p-6 shadow-lift sm:p-10">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="name" className={label}>Your name *</label>

@@ -18,11 +18,11 @@ export default function GrowthEngine() {
 
         <div className="relative mt-16 grid gap-6 lg:grid-cols-3">
           {/* connecting line */}
-          <div aria-hidden className="absolute left-[16%] right-[16%] top-[42px] hidden h-px bg-ink/10 lg:block" />
+          
 
           {funnel.map((stage, i) => (
             <Reveal key={stage.step} delay={i * 0.1} className="h-full">
-              <div className="relative flex h-full flex-col rounded-lg bg-white p-7 shadow-card ring-1 ring-ink/6 sm:p-8">
+              <div className="relative flex h-full flex-col rounded-lg bg-white p-7 shadow-card sm:p-8">
                 <div className="flex items-center gap-4">
                   <span className="relative grid size-[52px] shrink-0 place-items-center rounded-md bg-ink font-display text-lg font-semibold text-white shadow-[0_12px_24px_-10px_rgba(11,11,15,0.7)]">
                     {stage.step}
@@ -31,7 +31,7 @@ export default function GrowthEngine() {
                 </div>
                 <p className="mt-5 text-[15px] leading-relaxed text-ink/60">{stage.outcome}</p>
 
-                <ul className="mt-6 space-y-3 border-t border-ink/8 pt-6">
+                <ul className="mt-6 space-y-3">
                   {stage.services.map((key) => {
                     const s = services[key];
                     return (

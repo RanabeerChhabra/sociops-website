@@ -97,7 +97,7 @@ export default function Navbar() {
             <button
               onClick={() => setOpen((o) => !o)}
               className={`grid size-11 place-items-center rounded-full md:hidden ${
-                onDark ? "text-white ring-1 ring-white/20" : "bg-white text-ink shadow-card ring-1 ring-ink/8"
+                onDark ? "bg-white/10 text-white" : "bg-white text-ink shadow-card"
               }`}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
@@ -123,7 +123,7 @@ export default function Navbar() {
                 <motion.div key={item.href} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i }}>
                   <Link
                     href={item.href}
-                    className={`flex items-center justify-between border-b border-white/10 py-5 font-display text-3xl font-bold ${
+                    className={`flex items-center justify-between py-4 font-display text-3xl font-bold ${
                       pathname === item.href ? "text-violet-light" : "text-white"
                     }`}
                   >
@@ -137,7 +137,7 @@ export default function Navbar() {
               <Link href="/contact" className="flex w-full items-center justify-center gap-2 rounded-none metal-violet py-4 font-semibold text-white">
                 Get a free growth plan <ArrowRight className="size-4" />
               </Link>
-              <a href={contact.phoneHref} className="flex w-full items-center justify-center gap-2 rounded-none py-4 font-semibold text-white ring-1 ring-white/25">
+              <a href={contact.phoneHref} className="flex w-full items-center justify-center gap-2 rounded-none bg-white/10 py-4 font-semibold text-white">
                 <Phone className="size-4" /> {contact.phone}
               </a>
             </div>

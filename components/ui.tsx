@@ -8,11 +8,10 @@ export function Container({ className = "", children }: { className?: string; ch
 export function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${
+      className={`inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.14em] ${
         dark ? "text-white/60" : "text-ink/55"
       }`}
     >
-      <span className="h-px w-8 bg-violet" />
       {children}
     </span>
   );
@@ -64,8 +63,8 @@ const variants: Record<NonNullable<BtnProps["variant"]>, string> = {
     "metal-violet text-white shadow-[0_14px_30px_-12px_rgba(106,47,216,0.75)] hover:-translate-y-0.5",
   dark: "bg-ink text-white shadow-[0_14px_30px_-12px_rgba(11,11,15,0.7)] hover:-translate-y-0.5",
   white: "bg-white text-ink hover:-translate-y-0.5 shadow-lg shadow-ink/20",
-  ghost: "bg-white text-ink shadow-card ring-1 ring-ink/8 hover:-translate-y-0.5",
-  "ghost-dark": "text-white ring-1 ring-white/25 hover:ring-white/60 hover:bg-white/5",
+  ghost: "bg-white text-ink shadow-card hover:-translate-y-0.5",
+  "ghost-dark": "bg-white/10 text-white hover:bg-white/20",
 };
 
 export function Button({ href, children, variant = "primary", className = "", arrow = false, external }: BtnProps) {
@@ -98,7 +97,7 @@ export function PageHeader({ eyebrow, title, intro, children }: {
   children?: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-ink/6 bg-white pb-16 pt-32 text-ink sm:pb-20 sm:pt-40">
+    <section className="relative overflow-hidden bg-white pb-16 pt-32 text-ink sm:pb-20 sm:pt-40">
       <Container>
         <div className="max-w-3xl">
           <Eyebrow>{eyebrow}</Eyebrow>
