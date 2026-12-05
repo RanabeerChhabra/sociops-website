@@ -78,7 +78,7 @@ export default function Navbar() {
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[opacity,transform,background-color,box-shadow] duration-500 ease-out ${
           hidden ? "pointer-events-none -translate-y-4 opacity-0" : "opacity-100"
-        } ${solid ? "bg-white/90 shadow-[0_1px_0_rgb(11_11_15/0.06),0_8px_24px_-12px_rgb(11_11_15/0.15)] backdrop-blur-xl" : "bg-transparent"}`}
+        } ${solid ? "bg-white/95 shadow-[0_1px_0_rgb(11_11_15/0.06),0_8px_24px_-12px_rgb(11_11_15/0.15)] md:bg-white/85 md:backdrop-blur-xl" : "bg-transparent"}`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:h-18 sm:px-8">
           <Logo />
@@ -180,7 +180,7 @@ export default function Navbar() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-40 bg-ink/25 backdrop-blur-[3px] md:hidden"
+            className="fixed inset-0 z-40 bg-ink/35 md:hidden"
           />
         )}
       </AnimatePresence>

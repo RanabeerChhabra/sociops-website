@@ -126,7 +126,12 @@
   -webkit-text-fill-color: transparent;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  animation: text-glint 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+  @supports (animation-timeline: view()) {
+    animation: text-glint linear both;
+    animation-fill-mode: none;
+    animation-timeline: view();
+    animation-range: entry 20% cover 55%;
+  }
 }
 @utility text-metal-light {
   color: var(--color-violet-light);
@@ -141,11 +146,41 @@
   -webkit-text-fill-color: transparent;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  animation: text-glint 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+  @supports (animation-timeline: view()) {
+    animation: text-glint linear both;
+    animation-fill-mode: none;
+    animation-timeline: view();
+    animation-range: entry 20% cover 55%;
+  }
 }
+/*
+  The glint on purple words is tied to scrolling (it sweeps across a word as
+  the word comes up the screen, like light catching metal as it turns), so
+  nothing repaints while the page sits still. Browsers without scroll-driven
+  animation show the metal without the glint. text-metal-loop adds a slow
+  timed glint instead, for words that are on screen from the start.
+*/
 @keyframes text-glint {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: 0% 0, 0 0; }
+}
+@keyframes text-glint-loop {
   0%, 80% { background-position: 100% 0, 0 0; }
   100% { background-position: 0% 0, 0 0; }
+}
+@utility text-metal-loop {
+  animation: text-glint-loop 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+  animation-timeline: auto;
+  animation-range: normal;
+}
+
+/* hero cards bob gently; set --tilt, animation-duration and -delay inline */
+.card-float {
+  animation: card-float 6s ease-in-out infinite both;
+}
+@keyframes card-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(var(--tilt, 1deg)); }
 }
 
 @utility icon-metal {

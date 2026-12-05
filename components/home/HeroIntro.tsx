@@ -218,8 +218,13 @@ type LightMVs = Record<keyof LightState, MV>;
 const KEY_A = [1, 0.961, 0.918]; // #FFF5EA warm
 const KEY_B = [0.933, 0.949, 1]; // #EEF2FF cool
 const KEY_CONE = Math.cos((62 * Math.PI) / 180);
-function PageLight({ W, H, res, light }: { W: number; H: number; res: number; light: LightMVs }) {
+function PageLight({ W, H, res: baseRes, light }: { W: number; H: number; res: number; light: LightMVs }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  // light is smooth, so a slow device can work it out on a coarser grid
+  // without a visible difference: start coarser on low-core devices and
+  // coarsen further if a frame of lighting takes too long
+  const [res, setRes] = useState(() =>
+    typeof navigator !== "undefined" && (navigator.hardwareConcurrency || 8) <= 4 ? baseRes + 2 : baseRes);
   const w = Math.max(1, Math.ceil(W / res)), h = Math.max(1, Math.ceil(H / res));
 
   useEffect(() => {
@@ -258,8 +263,10 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
     };
 
     const acc = new Float32Array(w * h * 3);
+    let slow = 0;
     const draw = () => {
       raf = 0;
+      const t0 = performance.now();
       const amb = v("amb"), kd = v("kd"), sKd = v("sKd");
       const off = amb >= 0.999 && kd <= 0.001 && sKd <= 0.001;
       el.style.display = off ? "none" : "block";
@@ -287,6 +294,9 @@ function PageLight({ W, H, res, light }: { W: number; H: number; res: number; li
         }
       }
       ctx.putImageData(img, 0, 0);
+      // three slow frames in a row (over 7 ms of lighting): use a coarser grid
+      slow = performance.now() - t0 > 7 ? slow + 1 : 0;
+      if (slow >= 3 && res < 10) setRes((r) => Math.min(r + 2, 10));
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(draw); };
     draw();
@@ -824,10 +834,10 @@ export default function HeroIntro() {
                     aria-label={`${card.name}: see our work`}
                     tabIndex={done ? 0 : -1}
                   >
-                    <motion.div
-                      style={{ willChange: "transform" }}
-                      animate={out ? { y: [0, -12, 0], rotate: [0, i % 2 ? 1.2 : -1.2, 0] } : { y: 0, rotate: 0 }}
-                      transition={out ? { duration: 5.5 + (i % 3) * 0.9, repeat: Infinity, ease: "easeInOut", delay: 1.6 + i * 0.35 } : { duration: 0 }}
+                    {/* a slow bob, run by the browser's compositor (CSS), not per-frame script */}
+                    <div
+                      className={out ? "card-float" : ""}
+                      style={{ "--tilt": `${i % 2 ? 1.2 : -1.2}deg`, animationDuration: `${5.5 + (i % 3) * 0.9}s`, animationDelay: `${1.6 + i * 0.35}s` } as React.CSSProperties}
                     >
                       <motion.div
                         whileHover={{ scale: 1.08 }}
@@ -838,7 +848,7 @@ export default function HeroIntro() {
                           <HeroCard card={card} />
                         </LitShadow>
                       </motion.div>
-                    </motion.div>
+                    </div>
                   </Link>
                 </motion.div>
               );
@@ -866,7 +876,7 @@ export default function HeroIntro() {
                 {["With Sociops, marketing", "isn’t a shot in the dark."].map((line, li) => (
                   <span key={line} className="block overflow-hidden pb-[0.12em]">
                     <motion.span
-                      className={`block ${li ? "text-metal" : ""}`}
+                      className={`block ${li ? "text-metal text-metal-loop" : ""}`}
                       initial={{ y: "110%" }}
                       animate={{ y: 0 }}
                       transition={{ delay: 0.05 + li * 0.12, duration: 1.3, ease: EASE_OUT }}
