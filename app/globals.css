@@ -1,324 +1,254 @@
 @import "tailwindcss";
 
+/*
+  Sociops Media — brand system (v2)
+  Three colours.
+    White   #FFFFFF  — the canvas
+    Black   #0B0B0F  — type, key surfaces, always paired with soft shadows
+    Purple  #6A2FD8  — never flat: always purple metal (see the metal-* utilities)
+  Buttons use smooth corners (btn-shape).
+*/
+
 @theme {
-  --color-purple: #7C3AED;
-  --color-purple-light: #A855F7;
-  --color-purple-dark: #5B21B6;
-  --color-blue: #2563EB;
-  --color-blue-light: #3B82F6;
-  --color-dark: #08080E;
-  --color-dark-card: #0F0F1A;
-  --color-dark-border: #1E1E35;
-  --color-muted: #64748B;
+  --color-ink: #0b0b0f;
+  --color-violet: #6a2fd8;
+  --color-violet-light: #a98bf0; /* same purple, lightened, for text on black */
+  --color-mist: #f6f6f7; /* off-white surface */
+
+  /* Type: Inter Tight for everything, one font across the site */
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(11 11 15 / 0.06), 0 16px 40px -16px rgb(11 11 15 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(11 11 15 / 0.08), 0 28px 60px -20px rgb(11 11 15 / 0.35);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-page-in: page-in 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@keyframes page-in {
+  from { opacity: 0; }
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background-color: #08080E;
-  color: #ffffff;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-::selection {
-  background: #7C3AED;
-  color: white;
-}
-
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: #08080E; }
-::-webkit-scrollbar-thumb { background: #7C3AED; border-radius: 3px; }
-
-/* Gradient utilities */
-.gradient-text {
-  background: linear-gradient(135deg, #A855F7 0%, #3B82F6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-bg {
-  background: linear-gradient(135deg, #7C3AED 0%, #2563EB 100%);
-}
-
-.card-dark {
-  background: #0F0F1A;
-  border: 1px solid #1E1E35;
-  border-radius: 16px;
-}
-
-/* Buttons */
-.btn-primary {
-  background: linear-gradient(135deg, #7C3AED 0%, #2563EB 100%);
-  color: white;
-  padding: 14px 32px;
-  border-radius: 100px;
-  font-weight: 600;
-  font-size: 15px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 20px 40px rgba(124, 58, 237, 0.45);
-}
-
-.btn-outline {
-  background: transparent;
-  color: white;
-  padding: 13px 32px;
-  border-radius: 100px;
-  font-weight: 600;
-  font-size: 15px;
-  border: 1px solid rgba(255,255,255,0.2);
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-}
-
-.btn-outline:hover {
-  border-color: rgba(168, 85, 247, 0.6);
-  background: rgba(124, 58, 237, 0.08);
-  transform: translateY(-2px);
-}
-
-/* Animations */
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-24px) rotate(3deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
-@keyframes pulse-ring {
-  0% { transform: scale(0.8); opacity: 1; }
-  100% { transform: scale(2.4); opacity: 0; }
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-synthesis: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  ::selection {
+    background: var(--color-violet);
+    color: #fff;
+  }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+  }
+  h3, h4 { letter-spacing: -0.02em; }
+  p { text-wrap: pretty; }
 }
 
-@keyframes gradient-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-@keyframes count-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes glow-pulse {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.08); }
-}
-
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes border-glow {
-  0%, 100% { border-color: rgba(124,58,237,0.4); box-shadow: 0 0 20px rgba(124,58,237,0.2); }
-  50% { border-color: rgba(59,130,246,0.6); box-shadow: 0 0 40px rgba(59,130,246,0.3); }
-}
-
-.animate-marquee {
-  animation: marquee 35s linear infinite;
-}
-
-.animate-float {
-  animation: float 7s ease-in-out infinite;
-}
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient-shift 4s ease infinite;
-}
-
-.animate-glow-pulse {
-  animation: glow-pulse 3s ease-in-out infinite;
-}
-
-.animate-border-glow {
-  animation: border-glow 3s ease-in-out infinite;
-}
-
-/* Glassmorphism card */
-.glass-card {
-  background: rgba(15, 15, 26, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(124, 58, 237, 0.2);
-  border-radius: 16px;
-}
-
-/* Noise texture overlay */
-.noise::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-  pointer-events: none;
-  border-radius: inherit;
-}
-
-/* Tag pill */
-.tag-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(124,58,237,0.1);
-  border: 1px solid rgba(124,58,237,0.25);
-  border-radius: 100px;
-  padding: 6px 16px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #A855F7;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 20px;
-}
-
-/* Section header reusable */
-.section-label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin-bottom: 16px;
-}
-
-/* Image overlay gradient */
-.img-overlay {
+/*
+  Purple metal. Every purple thing on the site uses one of these:
+    metal-violet       solid surfaces (buttons, bars, dots): a bevelled bar of
+                       anodised metal with a glint that slides across it
+    text-metal         purple words: polished metal with a darker horizon
+                       line, and the same glint sweeping across now and then
+    text-metal-light   the same, lightened, for words on black
+    icon-metal         line icons, stroked with the metal gradient
+                       (#metal-stroke, defined once in the root layout)
+    bg-metal-tint      pale brushed-lavender tiles behind icons and tags
+*/
+@utility metal-violet {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-}
-.img-overlay::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(8,8,14,0.8) 0%, transparent 60%);
-}
-
-/* ─── Mobile responsiveness ─────────────────────────────────── */
-@media (max-width: 768px) {
-
-  /* Hero — collapse 3-col video grid to full-screen centre only */
-  .hero-grid {
-    display: block !important;
+  background-color: var(--color-violet);
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5) 0 1px, transparent 1px),
+    linear-gradient(180deg, #9a72f8 0%, #7c46ec 46%, #5b21c6 54%, #6a2fd8 78%, #8458ee 100%);
+  /* uses Tailwind's shadow variables so it stacks with shadow-* utilities */
+  box-shadow: inset 0 -1px 0 rgb(40 8 100 / 0.55), var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -50%;
+    bottom: -50%;
+    left: 0;
+    width: 22%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+    transform: translateX(-120%) skewX(-24deg);
+    animation: metal-glint 5s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+    pointer-events: none;
   }
-  .hero-side-panel {
-    display: none !important;
-  }
-  .hero-center-panel {
-    position: relative !important;
-    height: 100vh !important;
-    min-height: 600px !important;
-  }
-  .hero-stats-pill {
-    padding: 12px 20px !important;
-    gap: 20px !important;
-  }
-  .hero-stats-pill .stat-num {
-    font-size: 16px !important;
-  }
-
-  /* Navbar */
-  .navbar-links { display: none !important; }
-  .navbar-cta-desktop { display: none !important; }
-
-  /* Founder section */
-  .founder-grid {
-    grid-template-columns: 1fr !important;
-  }
-  .founder-photo {
-    min-height: 360px !important;
-  }
-  .founder-content {
-    padding: 32px 24px !important;
-  }
-
-  /* Generic 2-col → 1-col */
-  .grid-2col { grid-template-columns: 1fr !important; }
-
-  /* Section padding reduction */
-  section {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-  }
-
-  /* Buttons stacking */
-  .btn-stack-mobile {
-    flex-direction: column !important;
-    width: 100% !important;
-  }
-  .btn-stack-mobile a,
-  .btn-stack-mobile button {
-    width: 100% !important;
-    justify-content: center !important;
-  }
-
-  /* Service cards */
-  .service-card-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  /* Portfolio grid */
-  .portfolio-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  /* Testimonial cards */
-  .testimonial-card {
-    width: 280px !important;
-  }
-
-  /* Contact form grid */
-  .contact-form-grid {
-    grid-template-columns: 1fr !important;
-  }
-  .contact-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  /* Stats row */
-  .stats-row {
-    gap: 24px !important;
-    flex-wrap: wrap !important;
-  }
-
-  /* Reel strip height */
-  .reel-card {
-    height: 260px !important;
-    width: 160px !important;
+  &:hover::after {
+    animation: metal-glint-once 0.9s cubic-bezier(0.6, 0, 0.2, 1);
   }
 }
 
-@media (max-width: 480px) {
-  .hero-stats-pill {
-    gap: 14px !important;
-    padding: 10px 16px !important;
+@keyframes metal-glint {
+  0%, 72% { transform: translateX(-120%) skewX(-24deg); }
+  100% { transform: translateX(560%) skewX(-24deg); }
+}
+@keyframes metal-glint-once {
+  from { transform: translateX(-120%) skewX(-24deg); }
+  to { transform: translateX(560%) skewX(-24deg); }
+}
+
+@utility text-metal {
+  color: var(--color-violet); /* fallback where text clipping is unsupported */
+  background-image:
+    linear-gradient(100deg, transparent 44%, rgb(255 255 255 / 0.7) 50%, transparent 56%),
+    linear-gradient(180deg, #9b76f6 0%, #7841ea 40%, #4c19ac 53%, #6a2fd8 66%, #9068f0 100%);
+  background-size: 300% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  @supports (animation-timeline: view()) {
+    animation: text-glint linear both;
+    animation-fill-mode: none;
+    animation-timeline: view();
+    animation-range: entry 20% cover 55%;
   }
-  .founder-stats-row {
-    gap: 20px !important;
+}
+@utility text-metal-light {
+  color: var(--color-violet-light);
+  background-image:
+    linear-gradient(100deg, transparent 44%, rgb(255 255 255 / 0.8) 50%, transparent 56%),
+    linear-gradient(180deg, #e2d6ff 0%, #b796ff 42%, #8a5ff0 53%, #a585f5 68%, #d5c4ff 100%);
+  background-size: 300% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  @supports (animation-timeline: view()) {
+    animation: text-glint linear both;
+    animation-fill-mode: none;
+    animation-timeline: view();
+    animation-range: entry 20% cover 55%;
+  }
+}
+/*
+  The glint on purple words is tied to scrolling (it sweeps across a word as
+  the word comes up the screen, like light catching metal as it turns), so
+  nothing repaints while the page sits still. Browsers without scroll-driven
+  animation show the metal without the glint. text-metal-loop adds a slow
+  timed glint instead, for words that are on screen from the start.
+*/
+@keyframes text-glint {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: 0% 0, 0 0; }
+}
+@keyframes text-glint-loop {
+  0%, 80% { background-position: 100% 0, 0 0; }
+  100% { background-position: 0% 0, 0 0; }
+}
+@utility text-metal-loop {
+  animation: text-glint-loop 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+  animation-timeline: auto;
+  animation-range: normal;
+}
+
+/* hero cards bob gently; set --tilt, animation-duration and -delay inline */
+.card-float {
+  animation: card-float 6s ease-in-out infinite both;
+}
+@keyframes card-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(var(--tilt, 1deg)); }
+}
+
+@utility icon-metal {
+  color: var(--color-violet);
+  stroke: url(#metal-stroke);
+}
+
+@utility bg-metal-tint {
+  background-color: #ece4ff;
+  background-image: linear-gradient(180deg, #f6f2ff 0%, #ebe2ff 48%, #ded0fd 52%, #e9e0ff 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(106 47 216 / 0.14);
+}
+
+/* a thin purple-metal ring (border-radius decides its shape) */
+@utility metal-ring {
+  padding: 2px;
+  background: linear-gradient(180deg, #9b76f6, #5b21c6 52%, #8a60ef);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/*
+  Buttons: smooth (continuous-curvature) corners. The curve eases into the
+  straight edge instead of meeting it at a hard join. Browsers without
+  corner-shape get an ordinary rounded corner of about the same size.
+*/
+@utility btn-shape {
+  border-radius: 0.875rem;
+  @supports (corner-shape: squircle) {
+    border-radius: 1.4rem;
+    corner-shape: squircle;
+  }
+}
+@utility btn-shape-sm {
+  border-radius: 0.625rem;
+  @supports (corner-shape: squircle) {
+    border-radius: 1rem;
+    corner-shape: squircle;
+  }
+}
+
+/* White card with hairline border and soft shadow */
+@utility surface-card {
+  background-color: #fff;
+  border: 1px solid rgb(11 11 15 / 0.08);
+  box-shadow: var(--shadow-card);
+}
+
+/* Horizontal scroller whose first item lines up with the page container */
+@utility bleed-x {
+  padding-inline: 1.25rem;
+  scroll-padding-inline: 1.25rem;
+  @media (min-width: 40rem) { padding-inline: 2rem; scroll-padding-inline: 2rem; }
+  @media (min-width: 80rem) {
+    padding-inline: calc((100vw - 80rem) / 2 + 2rem);
+    scroll-padding-inline: calc((100vw - 80rem) / 2 + 2rem);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }
