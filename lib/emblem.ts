@@ -14,36 +14,42 @@ export const VIOLET = "#6A2FD8";
 const mix = (a: number, b: number, m: number) => a + (b - a) * m;
 const f = (n: number) => n.toFixed(2);
 
-/** Rings, outermost first: [dartboard radius, logo radius, colour] */
-export const RINGS: [number, number, string][] = [
-  [92, 96, INK],
-  [80, 82, WHITE],
-  [64, 64, INK],
-  [50, 54, WHITE],
-  [35, 44, INK],
-  [22, 36, WHITE],
+/*
+  Logo (m = 1), faithful to the original Sociops mark:
+  black ring, white face, a target whose rings are cut by the arrow and by a
+  round badge at the bottom right; the badge is a metallic purple dot.
+  Dartboard (m = 0): concentric rings centred on 0,0 with a purple bullseye.
+*/
+export const DISC = { dart: 92, logo: 98 };
+export const FACE = { dart: 80, logo: 75 };
+export const TARGET = { x: -6, y: -4 }; // centre of the logo's target
+/** target rings drawn as strokes: [dart r, dart width, logo r, logo width] */
+export const TARGET_RINGS: [number, number, number, number][] = [
+  [57, 14, 44, 11],
+  [28.5, 13, 25, 11],
 ];
-export const CORE_DART = 11;
-export const CORE_LOGO = 30;
-export const coreR = (m: number) => mix(CORE_DART, CORE_LOGO, m);
+export const BULL = { dart: 11, logo: 9.5 };
+export const BADGE = { x: 27, y: 25, r: 21, gap: 5 };
 
-/** Arrow stuck in the centre. Tip is buried at 0,0. q = quiver in degrees. */
+/** Arrow stuck in the target. Tip is buried at the target centre. q = quiver in degrees. */
 export function arrowGeometry(m: number, q = 0) {
   const deg = mix(90, -45, m) + q; // 90 = coming from below, -45 = logo (from top right)
   const a = (deg * Math.PI) / 180;
   const ux = Math.cos(a), uy = Math.sin(a); // tip → nock
   const nx = -uy, ny = ux;
-  const len = mix(185, 86, m);
-  const k = mix(1.087, 0.8, m); // fletching scale
-  const P = (along: number, side: number) => `${f(ux * along + nx * side)} ${f(uy * along + ny * side)}`;
-  // fletching, in arrow-local units measured back from the nock (matches the flying arrow)
+  const ox = TARGET.x * m, oy = TARGET.y * m;
+  const len = mix(185, 64, m);
+  const k = mix(1.087, 0.72, m); // fletching scale
+  const P = (along: number, side: number) => `${f(ox + ux * along + nx * side)} ${f(oy + uy * along + ny * side)}`;
   const fl = (back: number, side: number) => P(len - back * k, side * k);
   return {
-    shaft: `M${P(6, 0)} L${P(len - 2, 0)}`,
-    shaftWidth: mix(4.9, 7.5, m),
-    halo: `M${P(CORE_LOGO, 0)} L${P(len + 9 * k, 0)}`,
-    haloWidth: mix(0, 17, m),
+    shaft: `M${P(mix(6, 12, m), 0)} L${P(len - 2, 0)}`,
+    shaftWidth: mix(4.9, 8, m),
+    halo: `M${P(10, 0)} L${P(len - 8, 0)}`,
+    haloWidth: mix(0, 15, m),
     fletch: `M${fl(2, 0)} L${fl(-10, -10)} L${fl(14, -10)} L${fl(26, 0)} L${fl(14, 10)} L${fl(-10, 10)} Z`,
+    // arrowhead pointing into the bullseye (only in the logo; in the board it's buried)
+    head: `M${P(2, 0)} L${P(19, -9)} L${P(15, 0)} L${P(19, 9)} Z`,
   };
 }
 
