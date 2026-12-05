@@ -8,11 +8,11 @@ export function Container({ className = "", children }: { className?: string; ch
 export function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] ${
-        dark ? "bg-white/10 text-white/80 ring-1 ring-white/15" : "bg-white text-ink/70 shadow-card ring-1 ring-ink/8"
+      className={`inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.22em] ${
+        dark ? "text-white/60" : "text-ink/55"
       }`}
     >
-      <span className="size-1.5 rounded-full bg-violet" />
+      <span className="h-px w-8 bg-violet" />
       {children}
     </span>
   );
@@ -37,7 +37,7 @@ export function SectionHeading({
     <div className={`${align === "center" ? "mx-auto text-center" : ""} max-w-3xl ${className}`}>
       <Eyebrow dark={dark}>{eyebrow}</Eyebrow>
       <h2
-        className={`mt-5 text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-[3.25rem] ${
+        className={`mt-5 text-[2.6rem] leading-[1.02] sm:text-5xl lg:text-[4.25rem] ${
           dark ? "text-white" : "text-ink"
         }`}
       >
@@ -69,7 +69,7 @@ const variants: Record<NonNullable<BtnProps["variant"]>, string> = {
 };
 
 export function Button({ href, children, variant = "primary", className = "", arrow = false, external }: BtnProps) {
-  const cls = `group inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-semibold transition-all duration-300 ${variants[variant]} ${className}`;
+  const cls = `group inline-flex items-center justify-center gap-2 px-7 py-4 text-[15px] font-medium tracking-[0.01em] transition-all duration-500 ease-out ${variants[variant]} ${className}`;
   const inner = (
     <>
       {children}
@@ -102,7 +102,7 @@ export function PageHeader({ eyebrow, title, intro, children }: {
       <Container>
         <div className="max-w-3xl">
           <Eyebrow>{eyebrow}</Eyebrow>
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">{title}</h1>
+          <h1 className="mt-6 text-[3.25rem] leading-[0.98] sm:text-7xl lg:text-[5.75rem]">{title}</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/60">{intro}</p>
           {children}
         </div>

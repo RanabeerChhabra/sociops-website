@@ -12,7 +12,7 @@ export function Logo({ dark = true }: { dark?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label="Sociops Media home">
       <LogoMark className="size-9 drop-shadow-[0_4px_8px_rgba(11,11,15,0.25)]" title="" />
-      <span className={`font-display text-lg font-extrabold tracking-tight ${dark ? "text-ink" : "text-white"}`}>
+      <span className={`text-[17px] font-semibold tracking-[-0.02em] ${dark ? "text-ink" : "text-white"}`}>
         Sociops<span className={dark ? "text-violet" : "text-violet-light"}> Media</span>
       </span>
     </Link>
@@ -76,12 +76,12 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative rounded-full px-4 py-2 text-[15px] font-medium transition-colors ${
+                  className={`relative rounded-none px-4 py-2 text-[15px] font-medium transition-colors ${
                     active ? "text-ink" : "text-ink/60 hover:text-ink"
                   }`}
                 >
                   {item.label}
-                  {active && <span className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-violet" />}
+                  {active && <span className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-none bg-violet" />}
                 </Link>
               );
             })}
@@ -90,7 +90,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             <Link
               href="/contact"
-              className="hidden items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(11,11,15,0.6)] transition hover:-translate-y-0.5 hover:bg-violet sm:inline-flex"
+              className="hidden items-center gap-2 rounded-none bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_rgba(11,11,15,0.6)] transition hover:-translate-y-0.5 hover:bg-violet sm:inline-flex"
             >
               Get a free growth plan
             </Link>
@@ -134,10 +134,10 @@ export default function Navbar() {
               ))}
             </nav>
             <div className="mt-auto space-y-3">
-              <Link href="/contact" className="flex w-full items-center justify-center gap-2 rounded-full metal-violet py-4 font-semibold text-white">
+              <Link href="/contact" className="flex w-full items-center justify-center gap-2 rounded-none metal-violet py-4 font-semibold text-white">
                 Get a free growth plan <ArrowRight className="size-4" />
               </Link>
-              <a href={contact.phoneHref} className="flex w-full items-center justify-center gap-2 rounded-full py-4 font-semibold text-white ring-1 ring-white/25">
+              <a href={contact.phoneHref} className="flex w-full items-center justify-center gap-2 rounded-none py-4 font-semibold text-white ring-1 ring-white/25">
                 <Phone className="size-4" /> {contact.phone}
               </a>
             </div>
@@ -153,9 +153,9 @@ export default function Navbar() {
             animate={{ y: 0 }}
             exit={{ y: 100 }}
             transition={{ type: "spring", damping: 26, stiffness: 300 }}
-            className="fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-full bg-ink p-1.5 shadow-2xl shadow-ink/40 md:hidden"
+            className="fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-none bg-ink p-1.5 shadow-2xl shadow-ink/40 md:hidden"
           >
-            <Link href="/contact" className="flex flex-1 items-center justify-center gap-2 rounded-full metal-violet py-3 text-sm font-semibold text-white">
+            <Link href="/contact" className="flex flex-1 items-center justify-center gap-2 rounded-none metal-violet py-3 text-sm font-semibold text-white">
               Get a free growth plan
             </Link>
             <a href={contact.phoneHref} aria-label="Call us" className="grid size-11 place-items-center rounded-full bg-white/10 text-white">

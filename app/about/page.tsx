@@ -15,7 +15,7 @@ export default function AboutPage() {
     <>
       <PageHeader
         eyebrow="About Sociops Media"
-        title={<>We exist to make marketing <span className="text-violet-light">pay for itself.</span></>}
+        title={<>We exist to make marketing <span className="text-violet">pay for itself.</span></>}
         intro="Sociops Media was born from a simple observation: most agencies focus on looking good instead of delivering results. We decided to flip that."
       />
 
@@ -38,7 +38,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-2 gap-4 self-center">
             {stats.map((s, i) => (
               <Reveal key={s.label} delay={i * 0.06}>
-                <div className="h-full rounded-3xl p-6 surface-card sm:p-8">
+                <div className="h-full rounded-lg p-6 surface-card sm:p-8">
                   <div className="font-display text-4xl font-extrabold tracking-tight text-violet sm:text-5xl">{s.value}</div>
                   <div className="mt-2 text-sm text-ink/55">{s.label}</div>
                 </div>
@@ -55,8 +55,8 @@ export default function AboutPage() {
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((v, i) => (
               <Reveal key={v.title} delay={i * 0.08}>
-                <div className="h-full rounded-3xl bg-white/5 p-7 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
-                  <span className="font-display text-sm font-bold text-violet-light">0{i + 1}</span>
+                <div className="h-full rounded-lg bg-white/5 p-7 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
+                  <span className="font-mono text-xs text-violet-light">0{i + 1}</span>
                   <h3 className="mt-4 text-xl font-bold tracking-tight">{v.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-white/60">{v.desc}</p>
                 </div>
@@ -77,7 +77,7 @@ export default function AboutPage() {
               <Reveal key={m.title} delay={i * 0.06}>
                 <li className="relative h-full border-l-2 border-ink/10 pl-6 md:border-l-0 md:border-t-2 md:pl-0 md:pt-6">
                   <span className="absolute -left-[7px] top-1 size-3 rounded-full bg-violet md:-top-[7px] md:left-0" />
-                  <span className="font-display text-sm font-bold text-violet">{m.year}</span>
+                  <span className="font-mono text-xs text-violet">{m.year}</span>
                   <h3 className="mt-1 text-lg font-bold tracking-tight">{m.title}</h3>
                   <p className="mt-1 text-[15px] leading-relaxed text-ink/60">{m.desc}</p>
                 </li>

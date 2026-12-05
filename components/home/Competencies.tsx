@@ -17,7 +17,7 @@ export default function Competencies() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">Industries we know deeply</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {industries.map((i) => (
-                  <span key={i} className="rounded-full bg-white px-4 py-2 text-sm font-medium text-ink/75 shadow-card ring-1 ring-ink/6">
+                  <span key={i} className="rounded-none bg-white px-4 py-2 text-sm font-medium text-ink/75 shadow-card ring-1 ring-ink/6">
                     {i}
                   </span>
                 ))}
@@ -28,7 +28,7 @@ export default function Competencies() {
           <div className="grid grid-cols-2 gap-3 sm:gap-5">
             {competencies.map((c, i) => (
               <Reveal key={c.title} delay={(i % 2) * 0.1}>
-                <div className="group relative h-full overflow-hidden rounded-3xl p-5 surface-card transition hover:-translate-y-1 hover:shadow-lift sm:p-8">
+                <div className="group relative h-full overflow-hidden rounded-lg p-5 surface-card transition hover:-translate-y-1 hover:shadow-lift sm:p-8">
                   <div className="font-display text-4xl font-extrabold tracking-tight text-violet sm:text-6xl">{c.value}</div>
                   <div className="mt-2 text-xs font-medium text-ink/50 sm:text-sm">{c.label}</div>
                   <h3 className="mt-5 text-base font-bold leading-snug tracking-tight sm:mt-8 sm:text-xl">{c.title}</h3>

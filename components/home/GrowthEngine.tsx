@@ -22,9 +22,9 @@ export default function GrowthEngine() {
 
           {funnel.map((stage, i) => (
             <Reveal key={stage.step} delay={i * 0.1} className="h-full">
-              <div className="relative flex h-full flex-col rounded-3xl bg-white p-7 shadow-card ring-1 ring-ink/6 sm:p-8">
+              <div className="relative flex h-full flex-col rounded-lg bg-white p-7 shadow-card ring-1 ring-ink/6 sm:p-8">
                 <div className="flex items-center gap-4">
-                  <span className="relative grid size-[52px] shrink-0 place-items-center rounded-2xl bg-ink font-display text-lg font-extrabold text-white shadow-[0_12px_24px_-10px_rgba(11,11,15,0.7)]">
+                  <span className="relative grid size-[52px] shrink-0 place-items-center rounded-md bg-ink font-display text-lg font-extrabold text-white shadow-[0_12px_24px_-10px_rgba(11,11,15,0.7)]">
                     {stage.step}
                   </span>
                   <h3 className="text-xl font-bold leading-tight tracking-tight">{stage.name}</h3>
@@ -35,8 +35,8 @@ export default function GrowthEngine() {
                   {stage.services.map((key) => {
                     const s = services[key];
                     return (
-                      <li key={key} className="flex gap-3.5 rounded-2xl p-3 transition hover:bg-mist">
-                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet">
+                      <li key={key} className="flex gap-3.5 rounded-md p-3 transition hover:bg-mist">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-violet/10 text-violet">
                           <ServiceIcon name={s.icon} />
                         </span>
                         <span>
@@ -47,8 +47,8 @@ export default function GrowthEngine() {
                     );
                   })}
                   {stage.step === "03" && (
-                    <li className="flex gap-3.5 rounded-2xl p-3">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink font-display text-sm font-extrabold text-white">
+                    <li className="flex gap-3.5 rounded-md p-3">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-md bg-ink font-display text-sm font-extrabold text-white">
                         %
                       </span>
                       <span>

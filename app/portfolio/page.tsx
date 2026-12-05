@@ -17,7 +17,7 @@ export default function PortfolioPage() {
     <>
       <PageHeader
         eyebrow="Our work"
-        title={<>Work that <span className="text-violet-light">speaks for itself.</span></>}
+        title={<>Work that <span className="text-violet">speaks for itself.</span></>}
         intro={`${projects.length} projects across 10+ industries. Filter by what you need, and click any card with an arrow to see it live.`}
       />
 
@@ -38,7 +38,7 @@ export default function PortfolioPage() {
           />
           <div className="no-scrollbar -mx-5 mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5">
             {posts.map((p) => (
-              <div key={p} className="relative aspect-[4/5] w-[70vw] shrink-0 snap-center overflow-hidden rounded-2xl ring-1 ring-ink/8 sm:w-auto">
+              <div key={p} className="relative aspect-[4/5] w-[70vw] shrink-0 snap-center overflow-hidden rounded-md ring-1 ring-ink/8 sm:w-auto">
                 <Image src={`/posters/${p}.jpg`} alt="Social media post designed by Sociops Media" fill sizes="(min-width:1024px) 20vw, (min-width:640px) 33vw, 70vw" className="object-cover transition duration-500 hover:scale-105" />
               </div>
             ))}

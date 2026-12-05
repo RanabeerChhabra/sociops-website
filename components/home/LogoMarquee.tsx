@@ -10,7 +10,7 @@ export default function LogoMarquee() {
       <div className="relative mt-7 overflow-hidden">
         <div className="flex w-max animate-marquee items-center gap-12 hover:[animation-play-state:paused]">
           {row.map((c, i) => (
-            <span key={i} className="whitespace-nowrap font-display text-xl font-bold tracking-tight text-ink/35">
+            <span key={i} className="whitespace-nowrap font-display text-2xl italic text-ink/40">
               {c}
             </span>
           ))}

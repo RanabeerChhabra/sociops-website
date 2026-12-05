@@ -19,7 +19,7 @@ export default function Team({ heading = true }: { heading?: boolean }) {
           <div className="grid overflow-hidden rounded-[2rem] bg-white shadow-lift ring-1 ring-ink/6 lg:grid-cols-[420px_1fr]">
             <div className="relative aspect-[4/5] lg:aspect-auto">
               <Image src={founder.photo} alt={founder.name} fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover object-top" />
-              <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-ink/90 p-4 shadow-lift backdrop-blur lg:hidden">
+              <div className="absolute inset-x-4 bottom-4 rounded-md bg-ink/90 p-4 shadow-lift backdrop-blur lg:hidden">
                 <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white/70">{founder.role}</p>
                 <p className="font-display text-2xl font-extrabold text-white">{founder.name}</p>
               </div>
@@ -36,7 +36,7 @@ export default function Team({ heading = true }: { heading?: boolean }) {
               <div className="mt-6 flex gap-2">
                 {founder.links.map((l) => (
                   <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 ring-ink/10 transition hover:ring-violet/50">
+                    className="inline-flex items-center gap-2 rounded-none px-4 py-2 text-sm font-semibold ring-1 ring-ink/10 transition hover:ring-violet/50">
                     {l.label === "LinkedIn" ? <LinkedinIcon /> : <InstagramIcon />} {l.label}
                   </a>
                 ))}
@@ -46,7 +46,7 @@ export default function Team({ heading = true }: { heading?: boolean }) {
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/45">Our in-house team covers</p>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {disciplines.map((d) => (
-                    <div key={d.title} className="flex gap-3 rounded-2xl bg-mist p-4">
+                    <div key={d.title} className="flex gap-3 rounded-md bg-mist p-4">
                       <span className="mt-1.5 size-2 shrink-0 rounded-full bg-violet" />
                       <div>
                         <p className="font-semibold">{d.title}</p>

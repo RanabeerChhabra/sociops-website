@@ -22,7 +22,7 @@ export default function ContactPage() {
       <section className="bg-white pb-14 pt-32 text-ink sm:pt-40">
         <Container className="max-w-3xl text-center">
           <Eyebrow>Contact</Eyebrow>
-          <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
+          <h1 className="mt-6 text-[3.25rem] leading-[0.98] sm:text-7xl">
             Let&apos;s grow your <span className="text-violet">brand.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/60">
@@ -36,13 +36,13 @@ export default function ContactPage() {
           <ContactForm />
 
           <aside className="space-y-6">
-            <div className="rounded-3xl bg-white p-7 shadow-card ring-1 ring-ink/6">
-              <h2 className="text-lg font-bold">Prefer to talk directly?</h2>
+            <div className="rounded-lg bg-white p-7 shadow-card ring-1 ring-ink/6">
+              <h2 className="font-sans text-lg font-semibold tracking-tight">Prefer to talk directly?</h2>
               <ul className="mt-5 space-y-4">
                 {channels.map((c) => {
                   const inner = (
                     <>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-violet/10 text-violet">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-md bg-violet/10 text-violet">
                         <c.icon className="size-5" />
                       </span>
                       <span>
@@ -54,7 +54,7 @@ export default function ContactPage() {
                   return (
                     <li key={c.label}>
                       {c.href ? (
-                        <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="flex items-center gap-4 rounded-xl transition hover:text-violet">
+                        <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="flex items-center gap-4 rounded-md transition hover:text-violet">
                           {inner}
                         </a>
                       ) : (
@@ -66,12 +66,12 @@ export default function ContactPage() {
               </ul>
             </div>
 
-            <div className="rounded-3xl bg-ink p-7 text-white shadow-lift">
-              <h2 className="text-lg font-bold">What happens next</h2>
+            <div className="rounded-lg bg-ink p-7 text-white shadow-lift">
+              <h2 className="font-sans text-lg font-semibold tracking-tight">What happens next</h2>
               <ol className="mt-5 space-y-4">
                 {processSteps.slice(0, 3).map((p) => (
                   <li key={p.step} className="flex gap-4">
-                    <span className="font-display text-sm font-extrabold text-violet-light">{p.step}</span>
+                    <span className="font-mono text-xs text-violet-light">{p.step}</span>
                     <span>
                       <span className="block font-semibold">{p.title}</span>
                       <span className="block text-sm text-white/65">{p.desc}</span>

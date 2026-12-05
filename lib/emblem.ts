@@ -88,5 +88,3 @@ export function specular(R: number, lightDeg: number) {
   const rot = (t * 180) / Math.PI;
   return `M${f(x1)} ${f(y1)} A${f(rx)} ${f(ry)} ${f(rot)} 1 1 ${f(x2)} ${f(y2)} A${f(rx)} ${f(ry)} ${f(rot)} 1 1 ${f(x1)} ${f(y1)} Z`;
 }
-
-export const plusPath = (arm: number) => `M0 ${-arm} V${arm} M${-arm} 0 H${arm}`;

@@ -1,8 +1,8 @@
-import { arc, arrowGeometry, CORE_LOGO, crescent, INK, plusPath, RINGS, specular, VIOLET, WHITE } from "@/lib/emblem";
+import { arc, arrowGeometry, CORE_LOGO, crescent, INK, RINGS, specular, VIOLET, WHITE } from "@/lib/emblem";
 
 /**
  * Sociops Media logo mark, redrawn as a flat vector: a black target with the
- * arrow in the bullseye and a metallic purple "+" core, lit from the top left.
+ * arrow in the bullseye and a metallic purple dot at the centre, lit from the top left.
  */
 const LIGHT = -135;
 const A = arrowGeometry(1);
@@ -19,7 +19,6 @@ export default function LogoMark({ className = "", title = "Sociops Media" }: { 
       <path d={crescent(CORE_LOGO, 9, LIGHT, -1)} fill={INK} opacity="0.32" />
       <path d={crescent(CORE_LOGO, 9, LIGHT, 1)} fill={WHITE} opacity="0.2" />
       <path d={specular(CORE_LOGO, LIGHT)} fill={WHITE} opacity="0.8" />
-      <path d={plusPath(13)} stroke={WHITE} strokeWidth="7.5" strokeLinecap="round" />
     </svg>
   );
 }

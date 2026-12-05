@@ -16,7 +16,7 @@ export default function Process() {
           <div aria-hidden className="absolute left-0 right-0 top-7 hidden h-px bg-ink/10 lg:block" />
           {processSteps.map((p, i) => (
             <Reveal key={p.step} delay={i * 0.08}>
-              <li className="relative flex h-full gap-5 rounded-3xl bg-white p-5 shadow-card ring-1 ring-ink/6 sm:block sm:p-7">
+              <li className="relative flex h-full gap-5 rounded-lg bg-white p-5 shadow-card ring-1 ring-ink/6 sm:block sm:p-7">
                 <span className="relative grid size-12 shrink-0 place-items-center sm:size-14 rounded-full bg-ink font-display text-lg font-extrabold text-white shadow-[0_10px_20px_-8px_rgba(11,11,15,0.6)]">
                   {p.step}
                 </span>

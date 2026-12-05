@@ -14,8 +14,10 @@
   --color-violet-light: #a98bf0; /* same purple, lightened, for text on black */
   --color-mist: #f6f6f7; /* off-white surface */
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Type: Instrument Serif for display, Geist for text and UI, Geist Mono for small labels */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --shadow-card: 0 1px 2px rgb(11 11 15 / 0.06), 0 16px 40px -16px rgb(11 11 15 / 0.22);
   --shadow-lift: 0 2px 4px rgb(11 11 15 / 0.08), 0 28px 60px -20px rgb(11 11 15 / 0.35);
@@ -37,6 +39,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    font-synthesis: none; /* never fake a bold serif */
     -webkit-tap-highlight-color: transparent;
   }
   body {
@@ -46,10 +49,15 @@
     background: var(--color-violet);
     color: #fff;
   }
-  h1, h2, h3, h4 {
-    @apply font-display;
-    text-wrap: balance;
+  h1, h2, h3, h4 { text-wrap: balance; }
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
+  /* accent words in headlines are set in italic */
+  :where(h1, h2) :where(.text-violet, .text-violet-light) { font-style: italic; }
+  h3, h4 { letter-spacing: -0.01em; }
   p { text-wrap: pretty; }
 }
 

@@ -12,7 +12,7 @@ export default function CTABand({
         <div className="relative overflow-hidden rounded-[2rem] bg-ink px-6 shadow-lift py-14 text-white sm:px-14 sm:py-20">
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
             <div>
-              <h2 className="text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">{title}</h2>
+              <h2 className="text-[2.6rem] leading-[1.02] sm:text-6xl">{title}</h2>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/65">{intro}</p>
             </div>
             <div className="flex flex-col gap-3 lg:items-end">

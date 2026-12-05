@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { arc, arrowGeometry, CORE_LOGO, coreR, crescent, INK, plusPath, RINGS, specular, VIOLET, WHITE } from "@/lib/emblem";
+import { arc, arrowGeometry, CORE_LOGO, coreR, crescent, INK, RINGS, specular, VIOLET, WHITE } from "@/lib/emblem";
 
 function useMix(m: MotionValue<number>, a: number, b: number) {
   return useTransform(m, (v) => a + (b - a) * v);
@@ -86,7 +86,6 @@ export default function Emblem({
       </g>
       <motion.path d={spec} fill={WHITE} style={{ opacity: specOp }} />
       <motion.path d={rimCore} stroke={WHITE} strokeWidth="1.8" strokeLinecap="round" fill="none" style={{ opacity: rimCoreOp }} />
-      <motion.path d={plusPath(13)} stroke={WHITE} strokeWidth="7.5" strokeLinecap="round" style={{ opacity: metal, scale: metal }} />
     </svg>
   );
 }
