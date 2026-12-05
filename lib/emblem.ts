@@ -15,19 +15,19 @@ const mix = (a: number, b: number, m: number) => a + (b - a) * m;
 const f = (n: number) => n.toFixed(2);
 
 /*
-  Logo (m = 1), redrawn from the original Sociops mark: black ring, white face,
+  Logo (m = 1), redrawn from the original Sociops mark: thin black outline, white face,
   a black target, and a metallic purple arrow in the bullseye from the top right.
   Dartboard (m = 0): concentric rings centred on 0,0 with a purple bullseye.
 */
 export const DISC = { dart: 92, logo: 98 };
-export const FACE = { dart: 80, logo: 75 };
-export const TARGET = { x: -7, y: 7 }; // centre of the logo's target
+export const FACE = { dart: 80, logo: 94 };
+export const TARGET = { x: -8, y: 8 }; // centre of the logo's target
 /** target rings drawn as strokes: [dart r, dart width, logo r, logo width] */
 export const TARGET_RINGS: [number, number, number, number][] = [
-  [57, 14, 44, 11],
-  [28.5, 13, 25, 11],
+  [57, 14, 54, 12.5],
+  [28.5, 13, 31, 12.5],
 ];
-export const BULL = { dart: 11, logo: 9.5 };
+export const BULL = { dart: 11, logo: 12 };
 
 /** Arrow stuck in the target. Tip is buried at the target centre. q = quiver in degrees. */
 export function arrowGeometry(m: number, q = 0) {
@@ -36,18 +36,18 @@ export function arrowGeometry(m: number, q = 0) {
   const ux = Math.cos(a), uy = Math.sin(a); // tip → nock
   const nx = -uy, ny = ux;
   const ox = TARGET.x * m, oy = TARGET.y * m;
-  const len = mix(185, 70, m);
-  const k = mix(1.087, 0.72, m); // fletching scale
+  const len = mix(185, 86, m);
+  const k = mix(1.087, 0.86, m); // fletching scale
   const P = (along: number, side: number) => `${f(ox + ux * along + nx * side)} ${f(oy + uy * along + ny * side)}`;
   const fl = (back: number, side: number) => P(len - back * k, side * k);
   return {
     shaft: `M${P(mix(6, 12, m), 0)} L${P(len - 2, 0)}`,
-    shaftWidth: mix(4.9, 8, m),
+    shaftWidth: mix(4.9, 9, m),
     halo: `M${P(10, 0)} L${P(len - 8, 0)}`,
-    haloWidth: mix(0, 15, m),
+    haloWidth: mix(0, 18, m),
     fletch: `M${fl(2, 0)} L${fl(-10, -10)} L${fl(14, -10)} L${fl(26, 0)} L${fl(14, 10)} L${fl(-10, 10)} Z`,
     // arrowhead pointing into the bullseye (only in the logo; in the board it's buried)
-    head: `M${P(2, 0)} L${P(19, -9)} L${P(15, 0)} L${P(19, 9)} Z`,
+    head: `M${P(2, 0)} L${P(22, -10.5)} L${P(17, 0)} L${P(22, 10.5)} Z`,
     /** a line along the shaft from `from` to `to`, shifted sideways by `side` */
     line: (from: number, to: number, side: number) => `M${P(from, side)} L${P(to, side)}`,
     nx, ny, len,

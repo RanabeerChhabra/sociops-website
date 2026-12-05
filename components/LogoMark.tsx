@@ -1,8 +1,8 @@
-import { arc, arrowGeometry, BULL, DISC, FACE, INK, TARGET, TARGET_RINGS, VIOLET, WHITE } from "@/lib/emblem";
+import { arrowGeometry, BULL, DISC, FACE, INK, TARGET, TARGET_RINGS, VIOLET, WHITE } from "@/lib/emblem";
 
 /**
  * Sociops Media logo mark, redrawn as a flat vector from the original:
- * a black ring, a black target and a purple arrow in the bullseye from the top right.
+ * a thin black outline, a black target and a purple arrow in the bullseye from the top right.
  */
 const A = arrowGeometry(1);
 
@@ -27,7 +27,6 @@ export default function LogoMark({ className = "", title = "Sociops Media" }: { 
   return (
     <svg viewBox="-100 -100 200 200" className={className} role="img" aria-label={title}>
       <LogoPaths />
-      <path d={arc(DISC.logo - 4, -135, 54)} stroke={WHITE} strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.35" />
       <path d={A.line(18, A.len - 4, -A.shaftWidth * 0.24)} stroke={WHITE} strokeWidth={A.shaftWidth * 0.26} strokeLinecap="round" opacity="0.5" />
     </svg>
   );

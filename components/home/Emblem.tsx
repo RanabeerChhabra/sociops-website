@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { arc, arrowGeometry, BULL, DISC, FACE, INK, TARGET, TARGET_RINGS, VIOLET, WHITE } from "@/lib/emblem";
+import { arrowGeometry, BULL, DISC, FACE, INK, TARGET, TARGET_RINGS, VIOLET, WHITE } from "@/lib/emblem";
 
 function useMix(m: MotionValue<number>, a: number, b: number) {
   return useTransform(m, (v) => a + (b - a) * v);
@@ -65,14 +65,11 @@ export default function Emblem({
     return g.line(Math.max(at - 7, 14), Math.min(at + 7, g.len), 0);
   });
   const glOp = useTransform([metal, glint], ([m, v]: number[]) => (Math.abs(v) < 1.15 ? m * 0.75 : 0));
-  const rimDisc = useTransform(angle, (a) => arc(DISC.logo - 4, a, 54));
-  const rimDiscOp = useTransform([metal, shine], ([m, s]: number[]) => m * s * 0.45);
 
   return (
     <svg viewBox="-100 -100 200 200" className={`overflow-visible ${className}`} role="img" aria-label="Sociops Media">
       {/* body */}
       <motion.circle r={disc} fill={INK} />
-      <motion.path d={rimDisc} stroke={WHITE} strokeWidth="2.4" strokeLinecap="round" fill="none" style={{ opacity: rimDiscOp }} />
       <motion.circle r={face} fill={WHITE} />
 
       {/* target */}
