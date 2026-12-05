@@ -29,7 +29,7 @@ export default function Competencies() {
             {competencies.map((c, i) => (
               <Reveal key={c.title} delay={(i % 2) * 0.1}>
                 <div className="group relative h-full overflow-hidden rounded-lg p-5 surface-card transition hover:-translate-y-1 hover:shadow-lift sm:p-8">
-                  <div className="font-display text-4xl font-extrabold tracking-tight text-violet sm:text-6xl">{c.value}</div>
+                  <div className="font-display text-4xl font-semibold tracking-[-0.04em] text-violet sm:text-6xl">{c.value}</div>
                   <div className="mt-2 text-xs font-medium text-ink/50 sm:text-sm">{c.label}</div>
                   <h3 className="mt-5 text-base font-bold leading-snug tracking-tight sm:mt-8 sm:text-xl">{c.title}</h3>
                   <p className="mt-2 hidden text-[15px] leading-relaxed text-ink/60 sm:block">{c.desc}</p>

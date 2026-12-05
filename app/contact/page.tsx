@@ -22,7 +22,7 @@ export default function ContactPage() {
       <section className="bg-white pb-14 pt-32 text-ink sm:pt-40">
         <Container className="max-w-3xl text-center">
           <Eyebrow>Contact</Eyebrow>
-          <h1 className="mt-6 text-[3.25rem] leading-[0.98] sm:text-7xl">
+          <h1 className="mt-6 text-[2.75rem] leading-[0.95] sm:text-6xl">
             Let&apos;s grow your <span className="text-violet">brand.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/60">

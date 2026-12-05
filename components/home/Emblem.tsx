@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { arrowGeometry, BULL, DISC, FACE, INK, TARGET, TARGET_RINGS, VIOLET, WHITE } from "@/lib/emblem";
+import { arrowGeometry, BULL, DISC, FACE, INK, ringPath, TARGET, TARGET_RINGS, VIOLET, WHITE } from "@/lib/emblem";
 
 function useMix(m: MotionValue<number>, a: number, b: number) {
   return useTransform(m, (v) => a + (b - a) * v);
@@ -29,10 +29,12 @@ export default function Emblem({
   const face = useMix(morph, FACE.dart, FACE.logo);
   const tx = useMix(morph, 0, TARGET.x);
   const ty = useMix(morph, 0, TARGET.y);
-  const r0 = useMix(morph, TARGET_RINGS[0][0], TARGET_RINGS[0][2]);
-  const w0 = useMix(morph, TARGET_RINGS[0][1], TARGET_RINGS[0][3]);
-  const r1 = useMix(morph, TARGET_RINGS[1][0], TARGET_RINGS[1][2]);
-  const w1 = useMix(morph, TARGET_RINGS[1][1], TARGET_RINGS[1][3]);
+  const ring0 = useTransform([morph, quiver], ([m, q]: number[]) => ringPath(m, q, ...TARGET_RINGS[0]));
+  const ring1 = useTransform([morph, quiver], ([m, q]: number[]) => ringPath(m, q, ...TARGET_RINGS[1]));
+  const d0 = useTransform(ring0, (r) => r.d);
+  const w0 = useTransform(ring0, (r) => r.w);
+  const d1 = useTransform(ring1, (r) => r.d);
+  const w1 = useTransform(ring1, (r) => r.w);
   const bull = useMix(morph, BULL.dart, BULL.logo);
   const bullFill = useTransform(morph, [0.2, 0.8], [VIOLET, INK]);
 
@@ -40,8 +42,6 @@ export default function Emblem({
   const geo = useTransform([morph, quiver], ([m, q]: number[]) => arrowGeometry(m, q));
   const shaft = useTransform(geo, (g) => g.shaft);
   const shaftW = useTransform(geo, (g) => g.shaftWidth);
-  const halo = useTransform(geo, (g) => g.halo);
-  const haloW = useTransform(geo, (g) => g.haloWidth);
   const fletch = useTransform(geo, (g) => g.fletch);
   const head = useTransform(geo, (g) => g.head);
   const shaftColor = useTransform(morph, [0.3, 0.9], [INK, VIOLET]);
@@ -53,9 +53,9 @@ export default function Emblem({
     const g = arrowGeometry(m, q);
     const r = (a * Math.PI) / 180;
     const side = g.nx * Math.cos(r) + g.ny * Math.sin(r) >= 0 ? 1 : -1;
-    return g.line(18, g.len - 4, side * g.shaftWidth * 0.24);
+    return g.line(16, g.len - 4, side * g.shaftWidth * 0.22);
   });
-  const hlW = useTransform(geo, (g) => g.shaftWidth * 0.26);
+  const hlW = useTransform(geo, (g) => g.shaftWidth * 0.3);
   const hlOp = useTransform([metal, shine], ([m, s]: number[]) => m * (0.25 + s * 0.45));
   // glint sliding along the shaft
   const gl = useTransform([morph, quiver, glint], ([m, q, v]: number[]) => {
@@ -73,13 +73,12 @@ export default function Emblem({
       <motion.circle r={face} fill={WHITE} />
 
       {/* target */}
-      <motion.circle cx={tx} cy={ty} r={r0} fill="none" stroke={INK} strokeWidth={w0} />
-      <motion.circle cx={tx} cy={ty} r={r1} fill="none" stroke={INK} strokeWidth={w1} />
+      <motion.path d={d0} fill="none" stroke={INK} strokeWidth={w0} strokeLinecap="round" />
+      <motion.path d={d1} fill="none" stroke={INK} strokeWidth={w1} strokeLinecap="round" />
       <motion.circle cx={tx} cy={ty} r={bull} style={{ fill: bullFill }} />
 
       {/* arrow */}
       <motion.g style={{ opacity: arrow }}>
-        <motion.path d={halo} stroke={WHITE} strokeWidth={haloW} fill="none" />
         <motion.path d={shaft} strokeWidth={shaftW} strokeLinecap="round" fill="none" style={{ stroke: shaftColor }} />
         <motion.path d={head} fill={VIOLET} style={{ opacity: headOp }} />
         <motion.path d={fletch} fill={VIOLET} />

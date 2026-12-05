@@ -33,9 +33,9 @@ export default function ServicesPage() {
         <section key={stage.step} id={`stage-${stage.step}`} className={`scroll-mt-20 py-20 sm:py-28 ${si % 2 ? "bg-mist" : "bg-white"}`}>
           <Container>
             <div className="flex items-center gap-4">
-              <span className="grid size-12 place-items-center rounded-md bg-ink font-display font-extrabold text-white shadow-[0_12px_24px_-10px_rgba(11,11,15,0.7)]">{stage.step}</span>
+              <span className="grid size-12 place-items-center rounded-md bg-ink font-display font-semibold text-white shadow-[0_12px_24px_-10px_rgba(11,11,15,0.7)]">{stage.step}</span>
               <div>
-                <h2 className="text-4xl sm:text-5xl">{stage.name}</h2>
+                <h2 className="text-3xl sm:text-4xl">{stage.name}</h2>
                 <p className="text-ink/55">{stage.outcome}</p>
               </div>
             </div>
@@ -61,7 +61,7 @@ export default function ServicesPage() {
                         ))}
                       </ul>
                       <div className="rounded-md bg-mist p-6 text-center">
-                        <div className="font-display text-5xl font-extrabold tracking-tight text-violet">{s.stat}</div>
+                        <div className="font-display text-5xl font-semibold tracking-[-0.04em] text-violet">{s.stat}</div>
                         <div className="mt-2 text-sm text-ink/55">{s.statLabel}</div>
                       </div>
                     </article>
@@ -76,7 +76,7 @@ export default function ServicesPage() {
       <section className="bg-ink py-16 text-white">
         <Container className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <h2 className="text-4xl sm:text-5xl">Not sure which services you need?</h2>
+            <h2 className="text-3xl sm:text-4xl">Not sure which services you need?</h2>
             <p className="mt-2 text-white/65">Start with a free audit. We&apos;ll tell you honestly where your growth is coming from, and where it isn&apos;t.</p>
           </div>
           <Button href="/contact" arrow className="shrink-0">Get a free audit</Button>

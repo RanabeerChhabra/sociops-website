@@ -8,7 +8,7 @@ export function Container({ className = "", children }: { className?: string; ch
 export function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.22em] ${
+      className={`inline-flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] ${
         dark ? "text-white/60" : "text-ink/55"
       }`}
     >
@@ -37,7 +37,7 @@ export function SectionHeading({
     <div className={`${align === "center" ? "mx-auto text-center" : ""} max-w-3xl ${className}`}>
       <Eyebrow dark={dark}>{eyebrow}</Eyebrow>
       <h2
-        className={`mt-5 text-[2.6rem] leading-[1.02] sm:text-5xl lg:text-[4.25rem] ${
+        className={`mt-5 text-[2.4rem] leading-[1] sm:text-5xl lg:text-[3.75rem] ${
           dark ? "text-white" : "text-ink"
         }`}
       >
@@ -102,7 +102,7 @@ export function PageHeader({ eyebrow, title, intro, children }: {
       <Container>
         <div className="max-w-3xl">
           <Eyebrow>{eyebrow}</Eyebrow>
-          <h1 className="mt-6 text-[3.25rem] leading-[0.98] sm:text-7xl lg:text-[5.75rem]">{title}</h1>
+          <h1 className="mt-6 text-[2.75rem] leading-[0.95] sm:text-6xl lg:text-[5rem]">{title}</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/60">{intro}</p>
           {children}
         </div>

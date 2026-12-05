@@ -15,11 +15,12 @@ const mix = (a: number, b: number, m: number) => a + (b - a) * m;
 const f = (n: number) => n.toFixed(2);
 
 /*
-  Logo (m = 1), redrawn from the original Sociops mark: thin black outline, white face,
-  a black target, and a metallic purple arrow in the bullseye from the top right.
+  Logo (m = 1), redrawn from the original Sociops mark: a black target on a
+  white face (no outline) with a thin purple arrow in the bullseye from the top
+  right. The rings part around the arrow with rounded ends.
   Dartboard (m = 0): concentric rings centred on 0,0 with a purple bullseye.
 */
-export const DISC = { dart: 92, logo: 98 };
+export const DISC = { dart: 92, logo: 90 }; // black body; in the logo it hides under the face
 export const FACE = { dart: 80, logo: 94 };
 export const TARGET = { x: -8, y: 8 }; // centre of the logo's target
 /** target rings drawn as strokes: [dart r, dart width, logo r, logo width] */
@@ -28,29 +29,49 @@ export const TARGET_RINGS: [number, number, number, number][] = [
   [28.5, 13, 31, 12.5],
 ];
 export const BULL = { dart: 11, logo: 12 };
+const GAP = 5.5; // half-width of the clear space either side of the arrow (logo)
+
+const arrowDeg = (m: number, q: number) => mix(90, -45, m) + q; // 90 = from below, -45 = from top right
 
 /** Arrow stuck in the target. Tip is buried at the target centre. q = quiver in degrees. */
 export function arrowGeometry(m: number, q = 0) {
-  const deg = mix(90, -45, m) + q; // 90 = coming from below, -45 = logo (from top right)
+  const deg = arrowDeg(m, q);
   const a = (deg * Math.PI) / 180;
   const ux = Math.cos(a), uy = Math.sin(a); // tip → nock
   const nx = -uy, ny = ux;
   const ox = TARGET.x * m, oy = TARGET.y * m;
-  const len = mix(185, 86, m);
-  const k = mix(1.087, 0.86, m); // fletching scale
+  const len = mix(185, 88, m);
+  const k = mix(1.087, 0.82, m); // fletching length scale
+  const ks = mix(0.87, 0.5, m); // fletching width scale
   const P = (along: number, side: number) => `${f(ox + ux * along + nx * side)} ${f(oy + uy * along + ny * side)}`;
-  const fl = (back: number, side: number) => P(len - back * k, side * k);
+  const fl = (back: number, side: number) => P(len - back * k, side * ks);
   return {
-    shaft: `M${P(mix(6, 12, m), 0)} L${P(len - 2, 0)}`,
-    shaftWidth: mix(4.9, 9, m),
-    halo: `M${P(10, 0)} L${P(len - 8, 0)}`,
-    haloWidth: mix(0, 18, m),
+    shaft: `M${P(mix(6, 10, m), 0)} L${P(len - 2, 0)}`,
+    shaftWidth: mix(3.3, 3.6, m),
     fletch: `M${fl(2, 0)} L${fl(-10, -10)} L${fl(14, -10)} L${fl(26, 0)} L${fl(14, 10)} L${fl(-10, 10)} Z`,
     // arrowhead pointing into the bullseye (only in the logo; in the board it's buried)
-    head: `M${P(2, 0)} L${P(22, -10.5)} L${P(17, 0)} L${P(22, 10.5)} Z`,
+    head: `M${P(1, 0)} L${P(15, -5.5)} L${P(12, 0)} L${P(15, 5.5)} Z`,
     /** a line along the shaft from `from` to `to`, shifted sideways by `side` */
     line: (from: number, to: number, side: number) => `M${P(from, side)} L${P(to, side)}`,
     nx, ny, len,
+  };
+}
+
+/**
+ * A target ring as an open arc that parts around the arrow, with round ends.
+ * At m = 0 it is a closed ring; the opening grows smoothly with m.
+ */
+export function ringPath(m: number, q: number, rDart: number, wDart: number, rLogo: number, wLogo: number) {
+  const r = mix(rDart, rLogo, m), w = mix(wDart, wLogo, m);
+  const cx = TARGET.x * m, cy = TARGET.y * m;
+  const open = Math.min(Math.max((m - 0.25) / 0.6, 0), 1); // opening eases in during the morph
+  const half = open * (GAP + w / 2); // clear space + the round cap
+  const d = Math.max(Math.asin(Math.min(half / r, 0.95)), 0.0004);
+  const a0 = (arrowDeg(m, q) * Math.PI) / 180;
+  const s0 = a0 + d, s1 = a0 + Math.PI * 2 - d;
+  return {
+    d: `M${f(cx + Math.cos(s0) * r)} ${f(cy + Math.sin(s0) * r)} A${f(r)} ${f(r)} 0 1 1 ${f(cx + Math.cos(s1) * r)} ${f(cy + Math.sin(s1) * r)}`,
+    w,
   };
 }
 

@@ -111,12 +111,12 @@ function ArrowSvg() {
   return (
     <svg width={ARROW} height="26" viewBox={`0 -13 ${ARROW} 26`} className="block overflow-visible">
       {/* fletching */}
-      <path d="M2 0 L-10 -10 L14 -10 L26 0 L14 10 L-10 10 Z" fill="#6A2FD8" />
+      <path d="M2 0 L-10 -8 L14 -8 L26 0 L14 8 L-10 8 Z" fill="#6A2FD8" />
       <path d="M2 0 L26 0" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.5" />
       {/* shaft */}
-      <path d={`M0 0 L${ARROW - 14} 0`} stroke="#0B0B0F" strokeWidth="4.5" strokeLinecap="round" />
+      <path d={`M0 0 L${ARROW - 14} 0`} stroke="#0B0B0F" strokeWidth="3" strokeLinecap="round" />
       {/* head */}
-      <path d={`M${ARROW - 20} -8 L${ARROW + 2} 0 L${ARROW - 20} 8 Z`} fill="#0B0B0F" />
+      <path d={`M${ARROW - 18} -6 L${ARROW + 2} 0 L${ARROW - 18} 6 Z`} fill="#0B0B0F" />
     </svg>
   );
 }
@@ -133,7 +133,7 @@ function HeroCard({ card }: { card: Card }) {
         </div>
         <div className="px-4 pb-4 pt-3">
           <div className="h-1 w-8 rounded-none bg-violet" />
-          <div className="mt-2.5 font-display text-2xl leading-none">{card.name}</div>
+          <div className="mt-2.5 font-display text-lg font-semibold leading-none tracking-[-0.03em]">{card.name}</div>
           <div className="mt-2 h-1.5 w-4/5 rounded-none bg-ink/8" />
           <div className="mt-1.5 h-1.5 w-3/5 rounded-none bg-ink/8" />
           <div className="mt-3 text-[11px] font-semibold text-violet">{card.tag}</div>
@@ -610,7 +610,7 @@ export default function HeroIntro() {
           {/* pull hint */}
           {phase === "aim" && !dragging && (
             <motion.p
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center font-mono text-[11px] uppercase tracking-[0.24em] text-ink/40"
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center font-mono text-[11px] uppercase tracking-[0.14em] text-ink/40"
               style={{ top: L.bow.y + 118 * L.s }}
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
@@ -680,7 +680,7 @@ export default function HeroIntro() {
               >
                 Sociops <span className="text-violet">Media</span>
               </motion.p>
-              <h1 className="mt-3 text-[3.3rem] leading-[0.94] sm:text-7xl lg:text-[6.5rem]">
+              <h1 className="mt-3 text-[2.75rem] leading-[0.94] sm:text-7xl lg:text-[5.75rem]">
                 {["Marketing that", "hits the target."].map((line, li) => (
                   <span key={line} className="block overflow-hidden pb-[0.1em]">
                     <motion.span
@@ -722,7 +722,7 @@ export default function HeroIntro() {
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.8 }}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => finish()}
-              className="absolute right-5 top-5 z-40 border-b border-current pb-0.5 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/50 transition hover:text-ink"
+              className="absolute right-5 top-5 z-40 border-b border-current pb-0.5 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/50 transition hover:text-ink"
             >
               Skip intro
             </motion.button>
@@ -731,7 +731,7 @@ export default function HeroIntro() {
             <motion.button
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4, duration: 0.8 }}
               onClick={start}
-              className="absolute bottom-7 left-7 z-40 hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-ink/45 transition hover:text-ink md:inline-flex"
+              className="absolute bottom-7 left-7 z-40 hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink/45 transition hover:text-ink md:inline-flex"
             >
               <RotateCcw className="size-3.5" /> Replay
             </motion.button>
@@ -740,7 +740,7 @@ export default function HeroIntro() {
             <motion.a
               href="#what-we-do"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5, duration: 0.8 }}
-              className="absolute bottom-7 left-1/2 z-40 hidden -translate-x-1/2 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-ink/45 lg:flex"
+              className="absolute bottom-7 left-1/2 z-40 hidden -translate-x-1/2 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink/45 lg:flex"
             >
               <span className="relative block h-10 w-px overflow-hidden bg-ink/15">
                 <motion.span className="absolute inset-x-0 top-0 h-4 bg-ink/60" animate={{ y: [-16, 40] }} transition={{ repeat: Infinity, duration: 1.8, ease: EASE_IN_OUT }} />

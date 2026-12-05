@@ -39,7 +39,7 @@ export default function AboutPage() {
             {stats.map((s, i) => (
               <Reveal key={s.label} delay={i * 0.06}>
                 <div className="h-full rounded-lg p-6 surface-card sm:p-8">
-                  <div className="font-display text-4xl font-extrabold tracking-tight text-violet sm:text-5xl">{s.value}</div>
+                  <div className="font-display text-4xl font-semibold tracking-[-0.04em] text-violet sm:text-5xl">{s.value}</div>
                   <div className="mt-2 text-sm text-ink/55">{s.label}</div>
                 </div>
               </Reveal>

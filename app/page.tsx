@@ -20,7 +20,7 @@ export default function Home() {
         <Container className="grid grid-cols-2 lg:grid-cols-4">
           {stats.map((s, i) => (
             <div key={s.label} className={`px-2 py-8 lg:px-8 ${i % 2 ? "" : "border-r border-ink/6"} ${i === 1 ? "lg:border-r" : ""} ${i < 2 ? "border-b border-ink/6 lg:border-b-0" : ""}`}>
-              <div className="font-display text-4xl font-extrabold tracking-tight">{s.value}</div>
+              <div className="font-display text-4xl font-semibold tracking-[-0.04em]">{s.value}</div>
               <div className="mt-1 text-sm text-ink/55">{s.label}</div>
             </div>
           ))}

@@ -28,7 +28,7 @@ function WebsiteMock({ name, link }: { name: string; link?: string }) {
         </div>
         <div className="px-5 pb-8 pt-6">
           <div className="h-1.5 w-12 rounded-none metal-violet" />
-          <div className="mt-4 font-display text-2xl font-extrabold leading-none tracking-tight text-ink">{name}</div>
+          <div className="mt-4 font-display text-2xl font-semibold leading-none tracking-[-0.04em] text-ink">{name}</div>
           <div className="mt-3 h-2 w-4/5 rounded-none bg-ink/8" />
           <div className="mt-2 h-2 w-3/5 rounded-none bg-ink/8" />
           <div className="mt-5 h-7 w-24 rounded-none metal-violet opacity-90" />

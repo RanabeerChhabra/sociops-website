@@ -21,14 +21,14 @@ export default function Team({ heading = true }: { heading?: boolean }) {
               <Image src={founder.photo} alt={founder.name} fill sizes="(min-width:1024px) 420px, 100vw" className="object-cover object-top" />
               <div className="absolute inset-x-4 bottom-4 rounded-md bg-ink/90 p-4 shadow-lift backdrop-blur lg:hidden">
                 <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white/70">{founder.role}</p>
-                <p className="font-display text-2xl font-extrabold text-white">{founder.name}</p>
+                <p className="font-display text-2xl font-semibold text-white">{founder.name}</p>
               </div>
             </div>
 
             <div className="flex flex-col p-7 sm:p-10 lg:p-14">
               <div className="hidden lg:block">
                 <p className="text-sm font-semibold uppercase tracking-[0.14em] text-violet">{founder.role}</p>
-                <h3 className="mt-2 text-4xl font-extrabold tracking-tight">{founder.name}</h3>
+                <h3 className="mt-2 text-4xl font-semibold tracking-tight">{founder.name}</h3>
               </div>
               <div className="space-y-4 text-base leading-relaxed text-ink/65 lg:mt-6">
                 {founder.bio.map((b) => <p key={b}>{b}</p>)}
