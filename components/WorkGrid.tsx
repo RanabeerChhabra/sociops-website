@@ -1,0 +1,55 @@
+"use client";
+
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { projects, type WorkType } from "@/lib/content";
+import ProjectCard from "@/components/ProjectCard";
+
+const filters: ("All" | WorkType)[] = ["All", "Social media", "Website", "Lead generation"];
+
+export default function WorkGrid({ featuredOnly = false }: { featuredOnly?: boolean }) {
+  const [active, setActive] = useState<(typeof filters)[number]>("All");
+  const base = featuredOnly ? projects.filter((p) => p.featured) : projects;
+  const list = active === "All" ? base : base.filter((p) => p.types.includes(active));
+
+  return (
+    <div>
+      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter projects">
+        {filters.map((f) => {
+          const count = f === "All" ? base.length : base.filter((p) => p.types.includes(f)).length;
+          const on = active === f;
+          return (
+            <button
+              key={f}
+              role="tab"
+              aria-selected={on}
+              onClick={() => setActive(f)}
+              className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                on ? "bg-ink text-white" : "bg-white text-ink/70 ring-1 ring-ink/10 hover:ring-ink/30"
+              }`}
+            >
+              {f} <span className={on ? "text-white/50" : "text-ink/35"}>{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <motion.div layout className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence mode="popLayout">
+          {list.map((p) => (
+            <motion.div
+              key={p.name}
+              layout
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.3 }}
+            >
+              <ProjectCard project={p} />
+            </motion.div>
+          ))}
+        </AnimatePresence>
+      </motion.div>
+    </div>
+  );
+}

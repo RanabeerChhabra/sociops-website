@@ -1,33 +1,44 @@
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import ClientLogos from "@/components/ClientLogos";
-import Services from "@/components/Services";
-import Portfolio from "@/components/Portfolio";
-import Founder from "@/components/Founder";
-import ReelStrip from "@/components/ReelStrip";
-import PostsGrid from "@/components/PostsGrid";
-import Testimonials from "@/components/Testimonials";
-import CTA from "@/components/CTA";
-import Footer from "@/components/Footer";
-import CursorGlow from "@/components/CursorGlow";
+import Hero from "@/components/home/Hero";
+import LogoMarquee from "@/components/home/LogoMarquee";
+import GrowthEngine from "@/components/home/GrowthEngine";
+import Competencies from "@/components/home/Competencies";
+import Reels from "@/components/home/Reels";
+import Process from "@/components/home/Process";
+import Team from "@/components/home/Team";
+import Testimonials from "@/components/home/Testimonials";
+import CTABand from "@/components/site/CTABand";
+import WorkGrid from "@/components/WorkGrid";
+import { Button, Container, SectionHeading } from "@/components/ui";
 
 export default function Home() {
   return (
     <>
-      <CursorGlow />
-      <Navbar />
-      <main>
-        <Hero />
-        <ClientLogos />
-        <Services />
-        <Portfolio />
-        <Founder />
-        <ReelStrip />
-        <PostsGrid />
-        <Testimonials />
-        <CTA />
-      </main>
-      <Footer />
+      <Hero />
+      <LogoMarquee />
+      <GrowthEngine />
+      <Competencies />
+
+      <section className="bg-mist py-20 sm:py-32">
+        <Container>
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <SectionHeading
+              eyebrow="Selected work"
+              title={<>Real brands. <span className="text-gradient">Real results.</span></>}
+              intro="A snapshot of what we've built and grown for clients across weddings, consulting, e-commerce and more."
+            />
+            <Button href="/portfolio" variant="ghost" arrow className="self-start lg:self-auto">All 15 projects</Button>
+          </div>
+          <div className="mt-12">
+            <WorkGrid featuredOnly />
+          </div>
+        </Container>
+      </section>
+
+      <Reels />
+      <Process />
+      <Team />
+      <Testimonials />
+      <CTABand />
     </>
   );
 }
