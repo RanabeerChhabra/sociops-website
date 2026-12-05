@@ -26,7 +26,9 @@ export default function Emblem({
   className?: string;
 }) {
   const disc = useMix(morph, DISC.dart, DISC.logo);
+  const discOp = useTransform(morph, [0.35, 0.8], [1, 0]);
   const face = useMix(morph, FACE.dart, FACE.logo);
+  const faceOp = useTransform(morph, [0.55, 1], [1, 0]); // the board's white face dissolves into the page
   const tx = useMix(morph, 0, TARGET.x);
   const ty = useMix(morph, 0, TARGET.y);
   const ring0 = useTransform([morph, quiver], ([m, q]: number[]) => ringPath(m, q, ...TARGET_RINGS[0]));
@@ -69,8 +71,8 @@ export default function Emblem({
   return (
     <svg viewBox="-100 -100 200 200" className={`overflow-visible ${className}`} role="img" aria-label="Sociops Media">
       {/* body */}
-      <motion.circle r={disc} fill={INK} />
-      <motion.circle r={face} fill={WHITE} />
+      <motion.circle r={disc} fill={INK} style={{ opacity: discOp }} />
+      <motion.circle r={face} fill={WHITE} style={{ opacity: faceOp }} />
 
       {/* target */}
       <motion.path d={d0} fill="none" stroke={INK} strokeWidth={w0} strokeLinecap="round" />

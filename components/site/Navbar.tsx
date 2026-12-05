@@ -11,7 +11,7 @@ import LogoMark from "@/components/LogoMark";
 export function Logo({ dark = true }: { dark?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label="Sociops Media home">
-      <LogoMark className="size-9 drop-shadow-[0_4px_8px_rgba(11,11,15,0.25)]" title="" />
+      <LogoMark className="size-10" title="" tone={dark ? "dark" : "light"} />
       <span className={`text-[17px] font-semibold tracking-[-0.02em] ${dark ? "text-ink" : "text-white"}`}>
         Sociops<span className={dark ? "text-violet" : "text-violet-light"}> Media</span>
       </span>
