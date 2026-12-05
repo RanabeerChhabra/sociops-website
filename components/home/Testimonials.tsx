@@ -11,13 +11,13 @@ export default function Testimonials({ limit = 6 }: { limit?: number }) {
         <SectionHeading
           align="center"
           eyebrow="Client feedback"
-          title={<>Brands that <span className="text-violet">grew with us.</span></>}
+          title={<>Brands that <span className="text-metal">grew with us.</span></>}
         />
         <div className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
           {list.map((t, i) => (
             <Reveal key={t.company + i} delay={(i % 3) * 0.08} className="w-[85vw] max-w-sm shrink-0 snap-center lg:w-auto lg:max-w-none">
               <figure className="flex h-full flex-col rounded-lg bg-white p-7 shadow-card sm:p-8">
-                <Quote className="size-8 text-violet" />
+                <Quote className="size-8 icon-metal" />
                 <blockquote className="mt-4 flex-1 text-[17px] leading-relaxed text-ink/80">{t.quote}</blockquote>
                 <figcaption className="mt-8 flex items-center gap-3">
                   <span className="grid size-11 place-items-center rounded-full bg-ink font-display font-bold text-white shadow-card">

@@ -10,7 +10,7 @@ export default function Team({ heading = true }: { heading?: boolean }) {
         {heading && (
           <SectionHeading
             eyebrow="The team"
-            title={<>The people behind <span className="text-violet">your growth.</span></>}
+            title={<>The people behind <span className="text-metal">your growth.</span></>}
             intro="You work directly with the people who plan and run your marketing, led by our founder."
           />
         )}
@@ -27,7 +27,7 @@ export default function Team({ heading = true }: { heading?: boolean }) {
 
             <div className="flex flex-col p-7 sm:p-10 lg:p-14">
               <div className="hidden lg:block">
-                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-violet">{founder.role}</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-metal">{founder.role}</p>
                 <h3 className="mt-2 text-4xl font-semibold tracking-tight">{founder.name}</h3>
               </div>
               <div className="space-y-4 text-base leading-relaxed text-ink/65 lg:mt-6">
@@ -47,7 +47,7 @@ export default function Team({ heading = true }: { heading?: boolean }) {
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                   {disciplines.map((d) => (
                     <div key={d.title} className="flex gap-3 rounded-md bg-mist p-4">
-                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-violet" />
+                      <span className="mt-1.5 size-2 shrink-0 rounded-full metal-violet" />
                       <div>
                         <p className="font-semibold">{d.title}</p>
                         <p className="text-sm text-ink/55">{d.desc}</p>

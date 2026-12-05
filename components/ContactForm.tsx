@@ -47,12 +47,12 @@ export default function ContactForm() {
   if (sent) {
     return (
       <div className="flex flex-col items-center rounded-lg bg-white p-10 text-center">
-        <CircleCheck className="size-14 text-violet" />
+        <CircleCheck className="size-14 icon-metal" />
         <h3 className="mt-5 text-2xl font-bold">Thanks, {form.name.split(" ")[0] || "there"}!</h3>
         <p className="mt-2 max-w-sm text-ink/60">
           Your email app should have opened with your message. Hit send and we&apos;ll reply within 24 hours.
         </p>
-        <button onClick={() => setSent(false)} className="mt-6 text-sm font-semibold text-violet">Edit my message</button>
+        <button onClick={() => setSent(false)} className="mt-6 text-sm font-semibold text-metal">Edit my message</button>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function ContactForm() {
             placeholder="What are you trying to achieve? Who are your customers? Any deadlines?" />
         </div>
       </div>
-      <button type="submit" className="group mt-7 inline-flex w-full items-center justify-center gap-2 rounded-none metal-violet px-7 py-4 font-semibold text-white shadow-[0_14px_30px_-12px_rgba(106,47,216,0.75)] transition hover:-translate-y-0.5 sm:w-auto">
+      <button type="submit" className="group mt-7 inline-flex w-full items-center justify-center gap-2 btn-shape metal-violet px-7 py-4 font-semibold text-white shadow-[0_14px_30px_-12px_rgba(106,47,216,0.75)] transition hover:-translate-y-0.5 sm:w-auto">
         Send my enquiry <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </button>
       <p className="mt-4 text-sm text-ink/45">We reply within 24 hours. No commitment required.</p>

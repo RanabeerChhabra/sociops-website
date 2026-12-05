@@ -68,7 +68,7 @@ const variants: Record<NonNullable<BtnProps["variant"]>, string> = {
 };
 
 export function Button({ href, children, variant = "primary", className = "", arrow = false, external }: BtnProps) {
-  const cls = `group inline-flex items-center justify-center gap-2 px-7 py-4 text-[15px] font-medium tracking-[0.01em] transition-all duration-500 ease-out ${variants[variant]} ${className}`;
+  const cls = `group btn-shape inline-flex items-center justify-center gap-2 px-7 py-4 text-[15px] font-medium tracking-[0.01em] transition-all duration-500 ease-out ${variants[variant]} ${className}`;
   const inner = (
     <>
       {children}

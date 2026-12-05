@@ -15,7 +15,7 @@ export default function PortfolioPage() {
     <>
       <PageHeader
         eyebrow="Our work"
-        title={<>Work that <span className="text-violet">speaks for itself.</span></>}
+        title={<>Work that <span className="text-metal">speaks for itself.</span></>}
         intro={`${projects.length} projects across 10+ industries. Filter by what you need, and click any card with an arrow to see it live.`}
       />
 
@@ -25,7 +25,7 @@ export default function PortfolioPage() {
         </Container>
       </section>
 
-      <Reels title={<>Reels we&apos;ve <span className="text-violet-light">produced.</span></>} />
+      <Reels title={<>Reels we&apos;ve <span className="text-metal-light">produced.</span></>} />
 
       <CTABand title="Want results like these?" />
     </>

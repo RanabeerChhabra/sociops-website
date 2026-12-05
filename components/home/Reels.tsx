@@ -10,7 +10,7 @@ export default function Reels({ title }: { title?: React.ReactNode }) {
           <SectionHeading
             dark
             eyebrow="Content we create"
-            title={title ?? <>Content that <span className="text-violet-light">stops the scroll.</span></>}
+            title={title ?? <>Content that <span className="text-metal-light">stops the scroll.</span></>}
             intro="Shot, edited and published by our in-house production team. A few recent reels from client accounts."
           />
           <Button href={contact.instagram} external variant="ghost-dark" className="self-start lg:self-auto">

@@ -39,7 +39,7 @@ export default function Home() {
       <section id="work" className="scroll-mt-20 bg-white py-16 sm:py-24">
         <Container>
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <SectionHeading eyebrow="Selected work" title={<>Real brands. <span className="text-violet">Real results.</span></>} />
+            <SectionHeading eyebrow="Selected work" title={<>Real brands. <span className="text-metal">Real results.</span></>} />
             <Button href="/portfolio" variant="ghost" arrow className="self-start sm:self-auto">All {projects.length} projects</Button>
           </div>
         </Container>

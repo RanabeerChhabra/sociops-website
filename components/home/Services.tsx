@@ -9,13 +9,13 @@ export default function Services() {
       <Container>
         <SectionHeading
           eyebrow="What we do"
-          title={<>One team for your <span className="text-violet">whole funnel.</span></>}
+          title={<>One team for your <span className="text-metal">whole funnel.</span></>}
           intro="Pick one service or let us run all of it, from getting discovered to closing the sale."
         />
         <ul className="mt-10 grid gap-3 sm:mt-12 lg:grid-cols-2">
           {Object.values(services).map((s) => (
             <li key={s.title} className="flex items-center gap-4 bg-white p-4 shadow-card sm:gap-5 sm:p-6">
-              <span className="grid size-11 shrink-0 place-items-center bg-violet/10 text-violet sm:size-12">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-metal-tint icon-metal sm:size-12">
                 <ServiceIcon name={s.icon} className="size-5 sm:size-6" />
               </span>
               <div className="min-w-0 flex-1">
@@ -23,7 +23,7 @@ export default function Services() {
                 <p className="mt-1 hidden text-sm leading-relaxed text-ink/55 sm:block">{s.short}</p>
               </div>
               <div className="shrink-0 text-right">
-                <div className="font-display text-xl font-semibold tracking-[-0.03em] text-violet sm:text-2xl">{s.stat}</div>
+                <div className="font-display text-xl font-semibold tracking-[-0.03em] sm:text-2xl"><span className="text-metal">{s.stat}</span></div>
                 <div className="hidden max-w-[9rem] text-[11px] leading-tight text-ink/45 sm:block">{s.statLabel}</div>
               </div>
             </li>

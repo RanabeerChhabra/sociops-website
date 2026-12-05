@@ -23,7 +23,7 @@ export default function ContactPage() {
         <Container className="max-w-3xl text-center">
           <Eyebrow>Contact</Eyebrow>
           <h1 className="mt-6 text-[2.75rem] leading-[0.95] sm:text-6xl">
-            Let&apos;s grow your <span className="text-violet">brand.</span>
+            Let&apos;s grow your <span className="text-metal">brand.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink/60">
             Tell us where you are and where you want to be. We&apos;ll come back with a clear plan, not a sales pitch.
@@ -42,19 +42,19 @@ export default function ContactPage() {
                 {channels.map((c) => {
                   const inner = (
                     <>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-md bg-violet/10 text-violet">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-metal-tint icon-metal">
                         <c.icon className="size-5" />
                       </span>
                       <span>
                         <span className="block text-xs font-semibold uppercase tracking-wider text-ink/45">{c.label}</span>
-                        <span className="block font-medium">{c.value}</span>
+                        <span className="value block font-medium">{c.value}</span>
                       </span>
                     </>
                   );
                   return (
                     <li key={c.label}>
                       {c.href ? (
-                        <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="flex items-center gap-4 rounded-md transition hover:text-violet">
+                        <a href={c.href} target={c.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="flex items-center gap-4 rounded-md transition hover:[&_.value]:text-metal">
                           {inner}
                         </a>
                       ) : (
@@ -71,7 +71,7 @@ export default function ContactPage() {
               <ol className="mt-5 space-y-4">
                 {processSteps.slice(0, 3).map((p) => (
                   <li key={p.step} className="flex gap-4">
-                    <span className="text-xs text-violet-light">{p.step}</span>
+                    <span className="text-xs text-metal-light">{p.step}</span>
                     <span>
                       <span className="block font-semibold">{p.title}</span>
                       <span className="block text-sm text-white/65">{p.desc}</span>

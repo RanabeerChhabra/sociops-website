@@ -13,7 +13,7 @@ export function Logo({ dark = true }: { dark?: boolean }) {
     <Link href="/" className="flex items-center gap-2.5" aria-label="Sociops Media home">
       <LogoMark className="size-10" title="" tone={dark ? "dark" : "light"} />
       <span className={`text-[17px] font-semibold tracking-[-0.02em] ${dark ? "text-ink" : "text-white"}`}>
-        Sociops<span className={dark ? "text-violet" : "text-violet-light"}> Media</span>
+        Sociops<span className={dark ? "text-metal" : "text-metal-light"}> Media</span>
       </span>
     </Link>
   );
@@ -79,7 +79,7 @@ export default function Navbar() {
                   }`}
                 >
                   {item.label}
-                  {active && <span className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-none bg-violet" />}
+                  {active && <span className="absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full metal-violet" />}
                 </Link>
               );
             })}
@@ -88,8 +88,8 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             <Link
               href="/contact"
-              className={`inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5 sm:px-5 ${
-                onDark ? "bg-white text-ink" : "bg-ink text-white shadow-[0_10px_24px_-10px_rgba(11,11,15,0.6)] hover:bg-violet"
+              className={`btn-shape-sm inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5 sm:px-5 ${
+                onDark ? "bg-white text-ink" : "bg-ink text-white shadow-[0_10px_24px_-10px_rgba(11,11,15,0.6)] hover:metal-violet"
               }`}
             >
               Let&apos;s talk
@@ -124,7 +124,7 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     className={`flex items-center justify-between py-4 font-display text-3xl font-bold ${
-                      pathname === item.href ? "text-violet-light" : "text-white"
+                      pathname === item.href ? "text-metal-light" : "text-white"
                     }`}
                   >
                     {item.label}
@@ -133,7 +133,7 @@ export default function Navbar() {
                 </motion.div>
               ))}
             </nav>
-            <a href={contact.phoneHref} className="mt-auto flex w-full items-center justify-center gap-2 bg-white/10 py-4 font-semibold text-white">
+            <a href={contact.phoneHref} className="btn-shape mt-auto flex w-full items-center justify-center gap-2 bg-white/10 py-4 font-semibold text-white">
               <Phone className="size-4" /> {contact.phone}
             </a>
           </motion.div>

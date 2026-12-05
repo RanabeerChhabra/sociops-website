@@ -27,7 +27,7 @@ export default function WorkGrid() {
               role="tab"
               aria-selected={on}
               onClick={() => { setActive(f); setAll(false); }}
-              className={`shrink-0 rounded-none px-5 py-2.5 text-sm font-semibold transition ${
+              className={`btn-shape-sm shrink-0 px-5 py-2.5 text-sm font-semibold transition ${
                 on ? "bg-ink text-white" : "bg-mist text-ink/70 hover:bg-ink/10"
               }`}
             >
@@ -56,7 +56,7 @@ export default function WorkGrid() {
 
       {matching.length > list.length && (
         <div className="mt-10 text-center">
-          <button onClick={() => setAll(true)} className="bg-white px-7 py-4 text-[15px] font-medium text-ink shadow-card transition hover:-translate-y-0.5">
+          <button onClick={() => setAll(true)} className="btn-shape bg-white px-7 py-4 text-[15px] font-medium text-ink shadow-card transition hover:-translate-y-0.5">
             Show all {matching.length} projects
           </button>
         </div>

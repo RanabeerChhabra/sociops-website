@@ -2,10 +2,11 @@
 
 /*
   Sociops Media — brand system (v2)
-  Three colours, all solid. No gradients anywhere.
+  Three colours.
     White   #FFFFFF  — the canvas
     Black   #0B0B0F  — type, key surfaces, always paired with soft shadows
-    Purple  #6A2FD8  — purple metal: flat light and dark bands plus a moving glint
+    Purple  #6A2FD8  — never flat: always purple metal (see the metal-* utilities)
+  Buttons use smooth corners (btn-shape).
 */
 
 @theme {
@@ -59,36 +60,37 @@
 }
 
 /*
-  Purple metal, built from flat bands (no blends): a bright top edge, a lit
-  upper face, the base colour below and a dark lower edge, like a bevelled
-  bar of anodised metal. A bright glint slides across it every few seconds
-  and on hover.
+  Purple metal. Every purple thing on the site uses one of these:
+    metal-violet       solid surfaces (buttons, bars, dots): a bevelled bar of
+                       anodised metal with a glint that slides across it
+    text-metal         purple words: polished metal with a darker horizon
+                       line, and the same glint sweeping across now and then
+    text-metal-light   the same, lightened, for words on black
+    icon-metal         line icons, stroked with the metal gradient
+                       (#metal-stroke, defined once in the root layout)
+    bg-metal-tint      pale brushed-lavender tiles behind icons and tags
 */
 @utility metal-violet {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   background-color: var(--color-violet);
-  background-image: linear-gradient(
-    180deg,
-    #b493ff 0 1px,
-    #8556f0 1px 50%,
-    #6a2fd8 50% calc(100% - 2px),
-    #451696 calc(100% - 2px)
-  );
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5) 0 1px, transparent 1px),
+    linear-gradient(180deg, #9a72f8 0%, #7c46ec 46%, #5b21c6 54%, #6a2fd8 78%, #8458ee 100%);
   /* uses Tailwind's shadow variables so it stacks with shadow-* utilities */
-  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
-    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+  box-shadow: inset 0 -1px 0 rgb(40 8 100 / 0.55), var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
   &::after {
     content: "";
     position: absolute;
     z-index: -1;
     top: -50%;
     bottom: -50%;
-    left: -40%;
-    width: 18%;
-    background: rgb(255 255 255 / 0.42);
-    transform: skewX(-24deg);
+    left: 0;
+    width: 22%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+    transform: translateX(-120%) skewX(-24deg);
     animation: metal-glint 5s cubic-bezier(0.6, 0, 0.2, 1) infinite;
     pointer-events: none;
   }
@@ -98,12 +100,86 @@
 }
 
 @keyframes metal-glint {
-  0%, 72% { left: -40%; }
-  100% { left: 125%; }
+  0%, 72% { transform: translateX(-120%) skewX(-24deg); }
+  100% { transform: translateX(560%) skewX(-24deg); }
 }
 @keyframes metal-glint-once {
-  from { left: -40%; }
-  to { left: 125%; }
+  from { transform: translateX(-120%) skewX(-24deg); }
+  to { transform: translateX(560%) skewX(-24deg); }
+}
+
+@utility text-metal {
+  color: var(--color-violet); /* fallback where text clipping is unsupported */
+  background-image:
+    linear-gradient(100deg, transparent 44%, rgb(255 255 255 / 0.7) 50%, transparent 56%),
+    linear-gradient(180deg, #9b76f6 0%, #7841ea 40%, #4c19ac 53%, #6a2fd8 66%, #9068f0 100%);
+  background-size: 300% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: text-glint 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@utility text-metal-light {
+  color: var(--color-violet-light);
+  background-image:
+    linear-gradient(100deg, transparent 44%, rgb(255 255 255 / 0.8) 50%, transparent 56%),
+    linear-gradient(180deg, #e2d6ff 0%, #b796ff 42%, #8a5ff0 53%, #a585f5 68%, #d5c4ff 100%);
+  background-size: 300% 100%, 100% 100%;
+  background-position: 100% 0, 0 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: text-glint 7s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+@keyframes text-glint {
+  0%, 80% { background-position: 100% 0, 0 0; }
+  100% { background-position: 0% 0, 0 0; }
+}
+
+@utility icon-metal {
+  color: var(--color-violet);
+  stroke: url(#metal-stroke);
+}
+
+@utility bg-metal-tint {
+  background-color: #ece4ff;
+  background-image: linear-gradient(180deg, #f6f2ff 0%, #ebe2ff 48%, #ded0fd 52%, #e9e0ff 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(106 47 216 / 0.14);
+}
+
+/* a thin purple-metal ring (border-radius decides its shape) */
+@utility metal-ring {
+  padding: 2px;
+  background: linear-gradient(180deg, #9b76f6, #5b21c6 52%, #8a60ef);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/*
+  Buttons: smooth (continuous-curvature) corners. The curve eases into the
+  straight edge instead of meeting it at a hard join. Browsers without
+  corner-shape get an ordinary rounded corner of about the same size.
+*/
+@utility btn-shape {
+  border-radius: 0.875rem;
+  @supports (corner-shape: squircle) {
+    border-radius: 1.4rem;
+    corner-shape: squircle;
+  }
+}
+@utility btn-shape-sm {
+  border-radius: 0.625rem;
+  @supports (corner-shape: squircle) {
+    border-radius: 1rem;
+    corner-shape: squircle;
+  }
 }
 
 /* White card with hairline border and soft shadow */

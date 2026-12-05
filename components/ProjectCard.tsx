@@ -27,11 +27,11 @@ function WebsiteMock({ name, link }: { name: string; link?: string }) {
           </span>
         </div>
         <div className="px-5 pb-8 pt-6">
-          <div className="h-1.5 w-12 rounded-none metal-violet" />
+          <div className="h-1.5 w-12 rounded-full metal-violet" />
           <div className="mt-4 font-display text-2xl font-semibold leading-none tracking-[-0.04em] text-ink">{name}</div>
           <div className="mt-3 h-2 w-4/5 rounded-none bg-ink/8" />
           <div className="mt-2 h-2 w-3/5 rounded-none bg-ink/8" />
-          <div className="mt-5 h-7 w-24 rounded-none metal-violet opacity-90" />
+          <div className="mt-5 h-7 w-24 btn-shape-sm metal-violet opacity-90" />
         </div>
       </div>
     </div>
@@ -59,15 +59,15 @@ export default function ProjectCard({ project }: { project: Project }) {
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap gap-1.5">
           {project.types.map((t) => (
-            <span key={t} className="rounded-none bg-violet/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-violet">
-              {t}
+            <span key={t} className="rounded-md bg-metal-tint px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider">
+              <span className="text-metal">{t}</span>
             </span>
           ))}
         </div>
         <h3 className="mt-4 flex items-start justify-between gap-3 text-xl font-bold tracking-tight">
           {project.name}
           {project.link && (
-            <ArrowUpRight className="size-5 shrink-0 text-ink/30 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-violet" />
+            <ArrowUpRight className="size-5 shrink-0 text-ink/30 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:icon-metal" />
           )}
         </h3>
         <p className="mt-1 text-sm font-medium text-ink/45">{project.industry} · {project.services}</p>

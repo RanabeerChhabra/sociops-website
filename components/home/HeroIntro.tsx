@@ -175,11 +175,11 @@ function HeroCard({ card }: { card: Card }) {
           <span className="ml-2 truncate text-[10px] text-ink/45">{card.domain}</span>
         </div>
         <div className="px-4 pb-4 pt-3">
-          <div className="h-1 w-8 rounded-none bg-violet" />
+          <div className="h-1 w-8 rounded-full metal-violet" />
           <div className="mt-2.5 font-display text-lg font-semibold leading-none tracking-[-0.03em]">{card.name}</div>
           <div className="mt-2 h-1.5 w-4/5 rounded-none bg-ink/8" />
           <div className="mt-1.5 h-1.5 w-3/5 rounded-none bg-ink/8" />
-          <div className="mt-3 text-[11px] font-semibold text-violet">{card.tag}</div>
+          <div className="mt-3 text-[11px] font-semibold"><span className="text-metal">{card.tag}</span></div>
         </div>
       </div>
     );
@@ -779,7 +779,7 @@ export default function HeroIntro() {
           {/* impact ring */}
           {(phase === "hit" || phase === "center") && (
             <motion.div
-              className="pointer-events-none absolute z-20 rounded-full border-2 border-violet"
+              className="pointer-events-none absolute z-20 rounded-full metal-ring"
               style={{ left: L.board.x, top: L.board.y, width: BOARD_R * 2 * L.s, height: BOARD_R * 2 * L.s, marginLeft: -BOARD_R * L.s, marginTop: -BOARD_R * L.s }}
               initial={{ scale: 0.4, opacity: 0.9 }}
               animate={{ scale: 1.8, opacity: 0 }}
@@ -866,7 +866,7 @@ export default function HeroIntro() {
                 {["With Sociops, marketing", "isn’t a shot in the dark."].map((line, li) => (
                   <span key={line} className="block overflow-hidden pb-[0.12em]">
                     <motion.span
-                      className={`block ${li ? "text-violet" : ""}`}
+                      className={`block ${li ? "text-metal" : ""}`}
                       initial={{ y: "110%" }}
                       animate={{ y: 0 }}
                       transition={{ delay: 0.05 + li * 0.12, duration: 1.3, ease: EASE_OUT }}
@@ -886,12 +886,12 @@ export default function HeroIntro() {
                 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.55, duration: 1.1, ease: EASE_OUT }}
                 className="mt-7 flex w-full flex-row justify-center gap-2.5 sm:w-auto sm:gap-3"
               >
-                <Link href="/contact" className="group inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap metal-violet px-5 py-4 text-sm font-medium text-white shadow-[0_12px_28px_-10px_rgba(106,47,216,0.7)] transition duration-500 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-12px_rgba(106,47,216,0.8)] sm:flex-none sm:px-8 sm:text-[15px]">
+                <Link href="/contact" className="group btn-shape inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap metal-violet px-5 py-4 text-sm font-medium text-white shadow-[0_12px_28px_-10px_rgba(106,47,216,0.7)] transition duration-500 ease-out hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-12px_rgba(106,47,216,0.8)] sm:flex-none sm:px-8 sm:text-[15px]">
                   <span className="sm:hidden">Free growth plan</span>
                   <span className="hidden sm:inline">Get a free growth plan</span>
                   <ArrowRight className="size-4 transition-transform duration-500 group-hover:translate-x-1" />
                 </Link>
-                <Link href="/portfolio" className="inline-flex flex-1 items-center justify-center whitespace-nowrap bg-ink px-5 py-4 text-sm font-medium text-white shadow-[0_12px_28px_-10px_rgba(11,11,15,0.7)] transition duration-500 ease-out hover:-translate-y-0.5 sm:flex-none sm:px-8 sm:text-[15px]">
+                <Link href="/portfolio" className="btn-shape inline-flex flex-1 items-center justify-center whitespace-nowrap bg-ink px-5 py-4 text-sm font-medium text-white shadow-[0_12px_28px_-10px_rgba(11,11,15,0.7)] transition duration-500 ease-out hover:-translate-y-0.5 sm:flex-none sm:px-8 sm:text-[15px]">
                   See our work
                 </Link>
               </motion.div>

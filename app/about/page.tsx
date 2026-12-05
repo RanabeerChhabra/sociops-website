@@ -15,7 +15,7 @@ export default function AboutPage() {
     <>
       <PageHeader
         eyebrow="About Sociops Media"
-        title={<>We exist to make marketing <span className="text-violet">pay for itself.</span></>}
+        title={<>We exist to make marketing <span className="text-metal">pay for itself.</span></>}
         intro="Sociops Media was born from a simple observation: most agencies focus on looking good instead of delivering results. We decided to flip that."
       />
 
@@ -23,7 +23,7 @@ export default function AboutPage() {
       <section className="bg-white py-20 sm:py-32">
         <Container className="grid gap-14 lg:grid-cols-2 lg:gap-20">
           <div>
-            <SectionHeading eyebrow="Our story" title={<>Creativity, technology and <span className="text-violet">business sense.</span></>} />
+            <SectionHeading eyebrow="Our story" title={<>Creativity, technology and <span className="text-metal">business sense.</span></>} />
             <div className="mt-6 space-y-5 text-lg leading-relaxed text-ink/65">
               <p>
                 Since 2023 we&apos;ve worked across 10+ industries, from luxury weddings and consulting firms to e-commerce and
@@ -39,7 +39,7 @@ export default function AboutPage() {
             {stats.map((s, i) => (
               <Reveal key={s.label} delay={i * 0.06}>
                 <div className="h-full rounded-lg p-6 surface-card sm:p-8">
-                  <div className="font-display text-4xl font-semibold tracking-[-0.04em] text-violet sm:text-5xl">{s.value}</div>
+                  <div className="font-display text-4xl font-semibold tracking-[-0.04em] text-metal sm:text-5xl">{s.value}</div>
                   <div className="mt-2 text-sm text-ink/55">{s.label}</div>
                 </div>
               </Reveal>
