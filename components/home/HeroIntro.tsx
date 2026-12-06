@@ -400,6 +400,11 @@ type Layout = ReturnType<typeof getLayout>;
 
 export default function HeroIntro() {
   const rootRef = useRef<HTMLElement>(null);
+  // the visible screen (above any browser toolbars); everything is laid out in it
+  const screenRef = useRef<HTMLDivElement>(null);
+  // the full screen height, including the strip behind a floating toolbar
+  // (iPhone Safari): the room light has to darken that strip too
+  const [fullH, setFullH] = useState(0);
   const [size, setSize] = useState<{ W: number; H: number } | null>(null);
   const [phase, setPhase] = useState<Phase>("init");
   const [dragging, setDragging] = useState(false);
@@ -620,9 +625,16 @@ export default function HeroIntro() {
     window.dispatchEvent(new Event("sociops:intro-start"));
   }, [arrowX, emAppear, emD, emScale, emX, emY, flyOpacity, glint, morph, pull, quiver, sKd, setLight, shine, shooterDrop, shooterOpacity, stopAll, stuck, track]);
 
-  // measure, then decide whether to play; keep the emblem in place on resize
   useEffect(() => {
     const el = rootRef.current; if (!el) return;
+    const ro = new ResizeObserver(([e]) => setFullH(e.contentRect.height));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // measure, then decide whether to play; keep the emblem in place on resize
+  useEffect(() => {
+    const el = screenRef.current; if (!el) return;
     let first = true;
     const ro = new ResizeObserver(([e]) => {
       const W = e.contentRect.width, H = e.contentRect.height;
@@ -740,7 +752,7 @@ export default function HeroIntro() {
   return (
     <section
       ref={rootRef}
-      className={`relative h-[100svh] min-h-[620px] select-none overflow-hidden bg-white ${
+      className={`relative h-[100lvh] min-h-[620px] select-none overflow-hidden bg-white ${
         phase === "aim" ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""
       }`}
       onPointerDown={onDown}
@@ -750,7 +762,10 @@ export default function HeroIntro() {
       style={{ touchAction: phase === "aim" ? "none" : "auto" }}
       aria-label="Sociops Media introduction"
     >
-      {phase === "init" && <div aria-hidden className="fixed inset-0 z-[60] bg-[#0d0d0f]" />}
+      {/* the visible screen, measured for the layout; the section itself runs on
+          under a floating browser toolbar so the next section never shows there */}
+      <div ref={screenRef} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[100svh] min-h-[620px]" />
+      {phase === "init" && <div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[100lvh] bg-[#0d0d0f]" />}
       {L && (
         <>
           {/* ── Shooter: bow at the bottom + flying arrow ───────────── */}
@@ -783,8 +798,8 @@ export default function HeroIntro() {
           )}
 
           {/* ── Room lights: dark until the arrow hits ─────────────────── */}
-          <PageLight W={size!.W} H={size!.H} res={L.mobile ? 3 : 4} light={LIGHT} />
-          {!done && <SpotBeams W={size!.W} H={size!.H} light={darkLight(L)} sKd={sKd} />}
+          <PageLight W={size!.W} H={Math.max(size!.H, fullH)} res={L.mobile ? 3 : 4} light={LIGHT} />
+          {!done && <SpotBeams W={size!.W} H={Math.max(size!.H, fullH)} light={darkLight(L)} sKd={sKd} />}
 
           {/* impact ring */}
           {(phase === "hit" || phase === "center") && (
